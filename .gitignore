@@ -161,6 +161,7 @@ apps/site/next-env.d.ts
 apps/site/public/r/
 apps/site/public/llms*.txt
 apps/site/public/md/
+apps/site/public/previews/.capture-*/
 playwright-report/
 test-results/
 .DS_Store

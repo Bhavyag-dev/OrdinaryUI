@@ -13,6 +13,7 @@
     "build": "pnpm registry && pnpm --filter @ordinary/site build",
     "start": "pnpm --filter @ordinary/site start",
     "registry": "node scripts/build-registry.ts",
+    "record:previews": "node scripts/record-previews.ts",
     "typecheck": "pnpm --filter @ordinary/site typecheck && tsc -p tsconfig.json --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
