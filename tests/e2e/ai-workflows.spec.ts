@@ -136,3 +136,71 @@ test("a Friday digest can be rescheduled and copied without clipboard permission
   await expect(cron).toHaveValue("0 20 * * 0,6");
   await expect(job.getByText("Copy manually")).toHaveCount(0);
 });
+
+test("automation selections change the test output and can be stopped during a run", async ({
+  page,
+}) => {
+  await page.goto("/demo/automation-builder?delay=400");
+  const builder = page.getByRole("region", { name: "Automation builder" });
+  const trigger = builder.getByRole("combobox", { name: "Trigger" });
+  const testRun = builder.getByRole("button", { name: "Test run" });
+  await testRun.press("Enter");
+  await expect(trigger).toBeDisabled();
+  await builder.getByRole("button", { name: "Stop" }).press("Space");
+  await expect(builder.getByRole("status")).toHaveText("Stopped");
+  await trigger.selectOption("Form");
+  await expect(builder).toContainText("Arun will export the demo clips by Monday.");
+  await builder.getByRole("combobox", { name: "AI action" }).selectOption("Due date");
+  await builder.getByRole("combobox", { name: "Save to" }).selectOption("JSON");
+  await testRun.click();
+  await expect(builder.getByRole("status")).toContainText("Test passed");
+  await expect(builder.locator("p")).toHaveText('{"result":"Monday"}');
+  await expect(trigger).toBeEnabled();
+});
+
+test("a failed automation can reuse the extracted owner and save a second time", async ({
+  page,
+}) => {
+  await page.goto("/components/automation-builder?variant=Retry&delay=300");
+  const builder = page.getByRole("region", { name: "Automation builder" });
+  await builder.getByRole("button", { name: "Test run" }).click();
+  await expect(builder.getByRole("status")).toHaveText("Save failed");
+  await expect(builder.locator("p")).toHaveText("Arun");
+  await builder.getByRole("button", { name: "Retry step" }).click();
+  await expect(builder.locator("p")).toHaveText('{"result":"Arun"}');
+  await builder.getByRole("combobox", { name: "Trigger" }).selectOption("Email");
+  await expect(builder.getByRole("status")).toHaveText("Sample input");
+  await expect(builder).not.toContainText("Arun");
+});
+
+test("the writing indicator moves while chat streams and stays still with reduced motion", async ({
+  page,
+}) => {
+  await page.clock.install();
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    await page.goto("/demo/context-chat");
+    if (reducedMotion === "no-preference")
+      await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await page.getByRole("button", { name: "Who owns it?" }).click();
+    const log = page.getByRole("log");
+    const spin = () =>
+      log
+        .locator("svg")
+        .last()
+        .evaluate((node) => getComputedStyle(node).transform);
+    await page.clock.runFor(120);
+    const first = await spin();
+    await page.clock.runFor(460);
+    if (reducedMotion === "reduce") {
+      expect(await spin()).toEqual(first);
+      await expect(log).not.toContainText("Nina handles");
+    } else {
+      expect(await spin()).not.toEqual(first);
+      await expect(log).toContainText("Nina handles");
+    }
+    await page.clock.runFor(1700);
+    await expect(log).toContainText("first two hours.");
+    await expect(page.getByRole("button", { name: "Stop response" })).toHaveCount(0);
+  }
+});

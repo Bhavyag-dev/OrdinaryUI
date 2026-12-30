@@ -58,6 +58,9 @@ function Sky({ minute }: { minute: number }) {
   const night = minute < 360 || minute >= 1080;
   const phase = ((minute + 360) % 720) / 720;
   const height = Math.sin(phase * Math.PI);
+  // Tie twilight to the selected minute so the sky and clock change contrast together.
+  const twilight = Math.max(0, 1 - height * 2.5);
+  const shade = night ? 1 - twilight * 0.2 : twilight * 0.42;
   return (
     <div
       aria-hidden="true"
@@ -68,8 +71,8 @@ function Sky({ minute }: { minute: number }) {
         style={{ opacity: 1 - height }}
       />
       <div
-        className="absolute inset-0 bg-linear-to-b from-[#101838] via-[#2e3978] to-[#9790bf] transition-opacity duration-300 motion-reduce:transition-none"
-        style={{ opacity: night ? 1 : 0 }}
+        className="absolute inset-0 bg-linear-to-b from-[#101838] via-[#2e3978] to-[#9790bf]"
+        style={{ opacity: shade }}
       />
       <div
         className="absolute inset-0"
@@ -135,8 +138,8 @@ function Sky({ minute }: { minute: number }) {
         ) : (
           <motion.g
             className="@max-[300px]/schedule:hidden"
-            initial={reduced ? false : { x: -8, y: 2 }}
-            animate={{ x: 4, y: 0 }}
+            initial={{ x: 0, y: 0 }}
+            animate={reduced ? { x: 0, y: 0 } : { x: 11, y: -3 }}
             transition={{ duration: 3.2, ease: "easeOut" }}
             fill="#273952"
           >

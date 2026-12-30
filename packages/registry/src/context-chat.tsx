@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, ChevronDown, History, RotateCcw, Square, Trash2 } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 
@@ -77,7 +77,22 @@ export function ContextChat({
   const writing = thread?.phase === "writing";
   const last = thread?.messages.at(-1);
 
-  useEffect(() => () => task.current?.abort(), []);
+  const sourceId = source?.id;
+  useLayoutEffect(() => {
+    follow.current = true;
+    // A parent can replace the available notes while a request is in flight.
+    return () => {
+      if (!task.current || sourceId === undefined) return;
+      task.current.abort();
+      task.current = null;
+      setThreads((previous) => {
+        const pending = previous.get(sourceId);
+        return pending?.phase === "writing"
+          ? new Map(previous).set(sourceId, { ...pending, phase: "stopped" })
+          : previous;
+      });
+    };
+  }, [sourceId]);
   useLayoutEffect(() => {
     if (follow.current && log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [thread?.messages, source?.id]);
@@ -97,6 +112,8 @@ export function ContextChat({
   }
   function clear() {
     stop();
+    follow.current = true;
+    setReadingPast(false);
     update(() => ({ messages: [], draft: "", phase: "ready" }));
   }
 
@@ -118,6 +135,7 @@ export function ContextChat({
       }));
     };
     follow.current = true;
+    setReadingPast(false);
     if (!keepDraft) update((t) => ({ ...t, draft: "" }));
     let answer = "";
     append(answer, "writing");
@@ -165,7 +183,7 @@ export function ContextChat({
             aria-hidden="true"
             viewBox="0 0 20 20"
             className="mt-0.5 size-4 shrink-0 text-[#2152d6] dark:text-blue-300"
-            initial={false}
+            initial={{ rotate: 0 }}
             animate={{ rotate: pending && !reduced ? 360 : 0 }}
             transition={{
               duration: pending && !reduced ? 2 : 0,
@@ -233,8 +251,7 @@ export function ContextChat({
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
             value={source.id}
             onChange={(e) => {
-              stop();
-              follow.current = true;
+              setReadingPast(false);
               setSelected(e.target.value);
             }}
           >

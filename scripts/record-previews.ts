@@ -31,7 +31,7 @@ async function prepare(page: Page, slug: Slug, theme: string) {
   // Frame the existing standalone demo. Leave space for the split menu when it opens.
   await page.addStyleTag({
     content:
-      ".demo { height: 300px; min-height: 0; padding: 0; overflow: hidden }" +
+      `.demo { width: ${width}px; height: ${height}px; min-height: 0; padding: 0; overflow: hidden }` +
       ".demo > :not(.stage), agentation-toolbar { display: none !important }" +
       ".demo .stage { min-height: 0; width: " +
       (slug === "dither-form" ? 272 : 360) +
@@ -64,7 +64,9 @@ async function prepare(page: Page, slug: Slug, theme: string) {
 
 async function record(browser: Browser, slug: Slug, theme: string, dest: string) {
   const page = await browser.newPage({
-    viewport: { width, height: 500 },
+    // Leave room for the full scaled capture. Chromium can otherwise cull animated
+    // layers on the right or bottom of the frame while their transforms change.
+    viewport: { width: width * scale, height: height * scale },
     deviceScaleFactor: scale,
     reducedMotion: "no-preference",
   });
@@ -253,6 +255,23 @@ type Steps = {
 };
 
 const actions: Record<Slug, (steps: Steps) => Promise<void>> = {
+  async "automation-builder"({ stage, button, click, at, move, wait }) {
+    await click(button("Test run"), 510);
+    await move({ x: 339, y: 202 }, 370);
+    await wait(2320);
+    for (const [name, letter] of [
+      ["AI action", "o"],
+      ["Save to", "j"],
+    ]) {
+      const choice = stage.getByRole("combobox", { name });
+      await move(await at(choice, 0.62, 0.87), 470);
+      await choice.press(letter);
+      await wait(230);
+    }
+    await click(button("Test run"), 470);
+    await move({ x: 320, y: 207 }, 450);
+    await wait(2170);
+  },
   async "agent-schedule"({ slider, at, move, press, release, click, wait, button }) {
     await move(await at(slider, 0.365), 540);
     await press();

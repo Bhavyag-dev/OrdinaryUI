@@ -15,7 +15,7 @@ export type WorkflowRouterProps = {
   className?: string;
 };
 
-type Run = { input: string; phase: "routing" | "error" | "done"; branch?: string };
+type Run = { input: string; phase: "routing" | "error" | "done" | "stored"; branch?: string };
 
 const paths = ["M116 64 C178 64 159 30 218 30", "M116 64 C178 64 159 98 218 98"];
 const colors = ["#028164", "#db4a64"];
@@ -30,11 +30,12 @@ export function WorkflowRouter({
   className = "",
 }: WorkflowRouterProps) {
   const [run, setRun] = useState<Run | null>(() =>
-    initialResult ? { ...initialResult, phase: "done" } : null,
+    initialResult ? { ...initialResult, phase: "stored" } : null,
   );
   const active = useRef<AbortController | null>(null);
   const reduced = useReducedMotion();
   const busy = run?.phase === "routing";
+  const reveal = run?.phase === "done" && !reduced;
   const branch = branches.find((b) => b.id === run?.branch);
 
   useEffect(() => () => active.current?.abort(), []);
@@ -42,6 +43,7 @@ export function WorkflowRouter({
   async function route(input: string) {
     active.current?.abort();
     if (busy && run.input === input) {
+      active.current = null;
       setRun(null);
       return;
     }
@@ -131,7 +133,7 @@ export function WorkflowRouter({
                   d={d}
                   stroke={colors[i]}
                   strokeWidth="2.5"
-                  initial={reduced ? false : { pathLength: 0 }}
+                  initial={reveal ? { pathLength: 0 } : false}
                   animate={{ pathLength: 1 }}
                   transition={{ duration: reduced ? 0 : 0.55, ease: "easeInOut" }}
                 />
@@ -195,9 +197,9 @@ export function WorkflowRouter({
               <span className="truncate">{b.label}</span>
               {selected && (
                 <motion.span
-                  initial={{ opacity: 0 }}
+                  initial={reveal ? { opacity: 0 } : false}
                   animate={{ opacity: 1 }}
-                  transition={{ delay: reduced ? 0 : 0.4 }}
+                  transition={{ delay: reveal ? 0.4 : 0 }}
                   className={`absolute -top-1.5 -right-1 grid size-4 place-items-center rounded-full text-white ${i ? "bg-rose-600" : "bg-emerald-700"}`}
                 >
                   <Check size={11} />

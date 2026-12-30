@@ -5,6 +5,7 @@ import {
   agentCron,
   type AgentPlan,
 } from "../../packages/registry/src/agent-schedule";
+import { AutomationBuilder } from "../../packages/registry/src/automation-builder";
 import { ContextChat, type ChatRequest } from "../../packages/registry/src/context-chat";
 import { WorkflowRouter } from "../../packages/registry/src/workflow-router";
 
@@ -112,6 +113,25 @@ test("chat ignores late replies from other sources and preserves drafts across s
   expect(requests[3].signal.aborted).toBe(true);
 });
 
+test("replacing the selected source from outside chat cancels work and releases the new composer", async () => {
+  const pending: { signal: AbortSignal; resolve: (value: string) => void }[] = [];
+  const a = { id: "a", label: "First", suggestions: ["Ask A"] };
+  const b = { id: "b", label: "Second", suggestions: ["Ask B"] };
+  const ask = ({ signal }: ChatRequest) =>
+    new Promise<string>((resolve) => pending.push({ signal, resolve }));
+  const { rerender } = render(<ContextChat sources={[a, b]} onAsk={ask} />);
+  fireEvent.click(button("Ask A"));
+  rerender(<ContextChat sources={[b]} onAsk={ask} />);
+  expect(pending[0].signal.aborted).toBe(true);
+  fireEvent.click(button("Ask B"));
+  await act(async () => pending[1].resolve("Current"));
+  await act(async () => pending[0].resolve("Late"));
+  expect(screen.getByRole("log").textContent).toContain("Current");
+  expect(screen.getByRole("log").textContent).not.toContain("Late");
+  rerender(<ContextChat sources={[a, b]} onAsk={ask} />);
+  expect(screen.getByRole("status").textContent).toBe("Reply stopped");
+});
+
 test("chat recovers from a broken stream with a single copy of the question", async () => {
   let fail = true;
   render(
@@ -160,4 +180,79 @@ test("controlled schedule reports the next plan and waits for the owner to accep
   fireEvent.click(screen.getByRole("switch"));
   expect(change).toHaveBeenLastCalledWith({ ...next, enabled: false }, null);
   expect(cron.value).toBe("0 9 * * 0-1");
+});
+
+test("automation passes output along the selected path and retries only the failed step", async () => {
+  const original = vi.fn(() => "original");
+  const read = vi.fn(() => "Tuesday");
+  const transform = vi.fn(async (text: string) => text.toUpperCase());
+  const save = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue("Saved");
+  const change = vi.fn();
+  render(
+    <AutomationBuilder
+      triggers={[
+        { id: "one", label: "Email", run: original },
+        { id: "two", label: "Form", run: read },
+      ]}
+      actions={[{ id: "upper", label: "Capitalize", run: transform }]}
+      destinations={[{ id: "out", label: "Note", run: save }]}
+      onChange={change}
+    />,
+  );
+  fireEvent.change(screen.getByRole("combobox", { name: "Trigger" }), { target: { value: "two" } });
+  expect(change).toHaveBeenCalledWith({ trigger: "two", action: "upper", destination: "out" });
+  expect(read).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(button("Test run"));
+  });
+  expect(screen.getByRole("status").textContent).toBe("Save failed");
+  expect(transform).toHaveBeenCalledWith("Tuesday", expect.any(AbortSignal));
+  expect(save).toHaveBeenCalledWith("TUESDAY", expect.any(AbortSignal));
+  await act(async () => {
+    fireEvent.click(button("Retry step"));
+  });
+  expect(screen.getByRole("status").textContent).toContain("Saved");
+  expect(original).not.toHaveBeenCalled();
+  expect(read).toHaveBeenCalledTimes(1);
+  expect(transform).toHaveBeenCalledTimes(1);
+  expect(save).toHaveBeenCalledTimes(2);
+  expect(save).toHaveBeenLastCalledWith("TUESDAY", expect.any(AbortSignal));
+});
+
+test("a stopped, replaced or unmounted automation never advances to the next step", async () => {
+  const requests: { signal: AbortSignal; resolve: (text: string) => void }[] = [];
+  const trigger = {
+    id: "one",
+    label: "Email",
+    run: (signal: AbortSignal) =>
+      new Promise<string>((resolve) => requests.push({ signal, resolve })),
+  };
+  const action = { id: "parse", label: "Extract", run: vi.fn(() => "unused") };
+  const output = { id: "note", label: "Notes", run: vi.fn(() => "unused") };
+  const flow = (available: boolean) => (
+    <AutomationBuilder
+      triggers={available ? [trigger] : []}
+      actions={[action]}
+      destinations={[output]}
+    />
+  );
+  const { rerender, unmount } = render(flow(true));
+  fireEvent.click(button("Test run"));
+  fireEvent.click(button("Stop"));
+  expect(requests[0].signal.aborted).toBe(true);
+  fireEvent.click(button("Test run"));
+  await act(async () => requests[0].resolve("Stale"));
+  expect(screen.getByRole("status").textContent).toBe("Reading input…");
+  rerender(flow(false));
+  expect(requests[1].signal.aborted).toBe(true);
+  rerender(flow(true));
+  fireEvent.click(button("Test run"));
+  unmount();
+  expect(requests[2].signal.aborted).toBe(true);
+  await act(async () => {
+    requests[1].resolve("Old");
+    requests[2].resolve("Late");
+  });
+  expect(action.run).not.toHaveBeenCalled();
+  expect(output.run).not.toHaveBeenCalled();
 });

@@ -8,6 +8,59 @@ type Guide = {
 };
 
 export const guides: Record<Slug, Guide> = {
+  "automation-builder": {
+    usage: `"use client";
+
+import { AutomationBuilder } from "@/components/ui/automation-builder";
+
+export function FollowUp() {
+  const note = "Mira will review the landing page by Thursday.";
+  return (
+    <AutomationBuilder
+      triggers={[{ id: "mail", label: "Email", preview: note, run: () => note }]}
+      actions={[
+        { id: "owner", label: "Owner", run: (text) => text.split(" will ")[0] },
+        { id: "due", label: "Due date", run: (text) => text.split(" by ")[1] },
+      ]}
+      destinations={[{
+        id: "json",
+        label: "JSON",
+        run: (result) => JSON.stringify({ result }),
+      }]}
+    />
+  );
+}`,
+    note: "Choose a step to change it, then select Test run. Each step passes its text to the next one. The demo extracts fields from two sample sentences locally. Use your own run callbacks for a model or workflow service. The Retry preset fails the first save so you can try that step again without repeating the AI action.",
+    keyboard:
+      "Use Tab and arrow keys to choose an option. Enter or Space starts a test, stops a run or retries a failed step. Steps with only one choice are fixed. Changing an option clears the last result.",
+    props: [
+      [
+        "triggers",
+        "readonly AutomationTrigger[]",
+        "Starting points. Give each an id, short label, optional preview and a run(signal) callback that returns text or a promise of text.",
+      ],
+      [
+        "actions",
+        "readonly AutomationStep[]",
+        "Each action needs an id, label and run(input, signal) callback. Return the transformed text. Any option can supply its own icon.",
+      ],
+      [
+        "destinations",
+        "readonly AutomationStep[]",
+        "The last step receives the action result and an abort signal. Return a summary or the formatted output. Supply at least one choice for every step.",
+      ],
+      [
+        "defaultValue",
+        "Partial<AutomationRecipe>",
+        "Initial trigger, action and destination IDs. Each defaults to the first available choice.",
+      ],
+      [
+        "onChange",
+        "(recipe: AutomationRecipe) => void",
+        "Called when the user edits a choice. Receives all three selected IDs.",
+      ],
+    ],
+  },
   "agent-schedule": {
     usage: `"use client";
 

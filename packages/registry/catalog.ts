@@ -61,6 +61,17 @@ export const catalog = [
     dependencies: ["lucide-react", "motion"],
   },
   {
+    slug: "automation-builder",
+    extension: "tsx",
+    name: "Automation Builder",
+    collection: "AI",
+    description:
+      "Choose a trigger, an AI action and a destination. Run a test and retry just the step that failed.",
+    keywords:
+      "AI workflow pipeline automation builder agent recipe tool chain sequence trigger input output extract task integrations steps",
+    dependencies: ["lucide-react", "motion"],
+  },
+  {
     slug: "voice-transcript",
     extension: "tsx",
     name: "Voice Transcript",

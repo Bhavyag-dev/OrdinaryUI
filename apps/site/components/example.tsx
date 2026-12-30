@@ -2,6 +2,7 @@
 
 import type { ComponentType, ReactElement } from "react";
 import type { Slug } from "@ordinary/registry/catalog";
+import { Preview as Builder } from "@/examples/automation-builder";
 import { Preview as Schedule } from "@/examples/agent-schedule";
 import { Preview as Chat } from "@/examples/context-chat";
 import { Preview as Router } from "@/examples/workflow-router";
@@ -59,6 +60,46 @@ function demo<T extends Values>(
 }
 
 export const demos: Record<Slug, Demo> = {
+  "automation-builder": demo(
+    Builder,
+    [
+      {
+        label: "Follow-up",
+        props: {
+          trigger: "Email",
+          action: "Task",
+          destination: "Notes",
+          delay: 800,
+          failOnce: false,
+        },
+      },
+      {
+        label: "Retry",
+        props: {
+          trigger: "Form",
+          action: "Owner",
+          destination: "JSON",
+          delay: 700,
+          failOnce: true,
+        },
+      },
+    ],
+    [
+      { key: "trigger", label: "Trigger", type: "select", options: ["Email", "Form"] },
+      { key: "action", label: "AI action", type: "select", options: ["Task", "Owner", "Due date"] },
+      { key: "destination", label: "Save to", type: "select", options: ["Notes", "JSON"] },
+      {
+        key: "delay",
+        label: "Time per step",
+        type: "range",
+        min: 300,
+        max: 1800,
+        step: 100,
+        unit: "ms",
+      },
+      { key: "failOnce", label: "Fail the first save", type: "checkbox" },
+    ],
+  ),
   "agent-schedule": demo(
     Schedule,
     [
