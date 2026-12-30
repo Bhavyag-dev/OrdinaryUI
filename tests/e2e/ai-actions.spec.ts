@@ -3,6 +3,32 @@ import { expect, test, type Page } from "@playwright/test";
 const trigger = (page: Page) => page.getByRole("button", { name: "Copy for AI" });
 const action = (page: Page, name: string) => page.getByRole("menuitem", { name, exact: true });
 
+test("preview actions fit narrow screens and the menu stays inside the viewport", async ({
+  page,
+}) => {
+  await page.goto("/components/prompt-blend");
+  for (const width of [280, 320, 490, 780, 800, 1024]) {
+    await page.setViewportSize({ width, height: 620 });
+    const toolbar = page.locator(".preview-toolbar");
+    expect(await toolbar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const tabs = await toolbar.getByRole("tablist").boundingBox();
+    const toggle = await trigger(page).boundingBox();
+    expect(Math.abs(tabs!.y - toggle!.y)).toBeLessThan(3);
+    expect(tabs!.x + tabs!.width).toBeLessThanOrEqual(toggle!.x);
+    await trigger(page).click();
+    const menu = page.getByRole("menu");
+    await expect(menu).toBeVisible();
+    await expect(action(page, "Open in v0")).toBeAttached();
+    await page.keyboard.press("End");
+    await expect(action(page, "Open in v0")).toBeInViewport();
+    const rect = await menu.boundingBox();
+    expect(rect!.x).toBeGreaterThanOrEqual(0);
+    expect(rect!.x + rect!.width).toBeLessThanOrEqual(width);
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+  }
+});
+
 async function copy(page: Page, name: string) {
   await trigger(page).click();
   await action(page, name).click();

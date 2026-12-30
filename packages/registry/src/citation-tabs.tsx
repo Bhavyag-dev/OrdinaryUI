@@ -53,11 +53,12 @@ export function CitationTabs({
       <div role="group" aria-label="Choose a source" className="flex flex-wrap gap-x-0.5 gap-y-1">
         {citations.map((citation, index) => {
           const active = index === selected;
+          const number = String(index + 1).padStart(2, "0");
           return (
             <button
               type="button"
               key={citation.id}
-              aria-label={`Source ${index + 1}, ${citation.source}`}
+              aria-label={`Source ${number}, ${citation.source}`}
               aria-pressed={active}
               className={`relative flex h-11 min-w-10 flex-1 items-center justify-center gap-2 rounded-t-[13px] pb-2.5 font-mono text-[12px] font-semibold outline-offset-[-4px] focus-visible:z-10 focus-visible:outline-black motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-[cubic-bezier(.2,0,0,1)] ${active ? "translate-y-0" : "translate-y-[6px] hover:translate-y-[3px]"}`}
               style={{
@@ -70,7 +71,7 @@ export function CitationTabs({
                 }
               }}
             >
-              <span>{String(index + 1).padStart(2, "0")}</span>
+              <span>{number}</span>
               {active && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
             </button>
           );

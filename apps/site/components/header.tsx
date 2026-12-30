@@ -86,13 +86,14 @@ function SearchDialog() {
         type="button"
         className="search-trigger"
         onClick={open}
-        aria-label="Search components"
         aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
       >
         <Search size={16} />
-        <span>Search...</span>
-        <kbd>{mac ? "⌘ K" : "Ctrl K"}</kbd>
+        <span className="max-[941px]:sr-only">
+          Search<span className="sr-only"> components</span>
+        </span>
+        <kbd aria-hidden="true">{mac ? "⌘ K" : "Ctrl K"}</kbd>
       </button>
       <dialog
         ref={ref}

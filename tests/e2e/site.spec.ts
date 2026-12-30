@@ -171,7 +171,7 @@ test("the gallery has no automated accessibility violations in both themes", asy
   for (const mode of ["light", "dark"]) {
     await expect(page.locator("html")).toHaveClass(new RegExp(mode));
     const audit = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
     expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
     if (mode === "light") await page.getByRole("button", { name: "Toggle color theme" }).click();

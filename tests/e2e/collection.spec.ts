@@ -82,7 +82,7 @@ test("prompt choices, weight swapping and citations have real outputs", async ({
   await mix.press("End");
   await expect(mix).toHaveAttribute("aria-valuetext", "Precise 100%, Playful 0%");
   await page.goto("/demo/citation-tabs");
-  await button(page, "Source 2, Cloud Range").click();
+  await button(page, "Source 02, Cloud Range").click();
   await expect(page.getByRole("blockquote")).toContainText("two banks of clouds");
   await page.getByRole("link", { name: "Cloud Range" }).click();
   await expect(page).toHaveURL("/backgrounds/cloud-range");

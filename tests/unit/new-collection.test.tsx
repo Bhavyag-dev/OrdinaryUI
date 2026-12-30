@@ -92,11 +92,11 @@ test("sources reveal their exact excerpt and survive removal of the active item"
   ];
   const choose = vi.fn();
   const { rerender } = render(<CitationTabs citations={sources} onSelect={choose} />);
-  fireEvent.click(button(/Source 2/));
+  fireEvent.click(button(/Source 02/));
   expect(choose).toHaveBeenCalledWith(sources[1]);
   expect(screen.getByRole("link").getAttribute("href")).toBe("/index");
   rerender(<CitationTabs citations={sources.slice(0, 1)} />);
-  expect(button(/Source 1/).getAttribute("aria-pressed")).toBe("true");
+  expect(button(/Source 01/).getAttribute("aria-pressed")).toBe("true");
   rerender(<CitationTabs citations={[]} />);
   expect(screen.getByText("No sources cited.")).toBeDefined();
 });

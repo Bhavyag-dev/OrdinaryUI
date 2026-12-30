@@ -556,6 +556,17 @@
     padding-inline: 8px;
   }
 }
+@container preview (width < 270px) {
+  .ai-trigger {
+    min-width: 104px;
+  }
+  .ai-trigger > svg:first-child {
+    display: none;
+  }
+  .preview-toolbar .customize-button {
+    padding-inline: 4px;
+  }
+}
 .preview-options {
   border-top: 1px solid var(--line);
   padding: 20px 22px 12px;

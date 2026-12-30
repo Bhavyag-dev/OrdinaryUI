@@ -268,9 +268,9 @@ const actions: Record<Slug, (steps: Steps) => Promise<void>> = {
     await click(button("Swap weights"), 580);
   },
   async "citation-tabs"({ button, click, wait }) {
-    await click(button(/^Source 2/), 600);
+    await click(button(/^Source 02/), 600);
     await wait(560);
-    await click(button(/^Source 3/), 360);
+    await click(button(/^Source 03/), 360);
     await wait(420);
   },
   async "agent-trace"({ button, click, move, wait }) {

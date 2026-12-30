@@ -151,7 +151,7 @@ export function PaperReceipt({
           <button
             type="button"
             onClick={download}
-            aria-label="Download text receipt"
+            aria-label="Download text receipt as TXT"
             title="Download text receipt"
             className="flex min-h-7 items-center gap-1 text-[11px] font-semibold underline-offset-2 hover:underline motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-[.96]"
           >

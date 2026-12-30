@@ -774,7 +774,6 @@ html:has(dialog[open]) {
     color: var(--ink);
     margin: 0;
   }
-  .search-trigger span,
   .search-trigger kbd {
     display: none;
   }
