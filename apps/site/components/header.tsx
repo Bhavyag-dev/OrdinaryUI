@@ -21,8 +21,8 @@ import { NavLink } from "./nav-link";
 const navigation = [
   { name: "Home", href: "/" },
   { name: "Components", href: "/components" },
-  { name: "Backgrounds", href: "/backgrounds" },
   { name: "Docs", href: "/docs" },
+  { name: "Backgrounds", href: "/backgrounds" },
   { name: "Changelog", href: "/changelog" },
 ];
 
