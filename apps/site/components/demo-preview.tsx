@@ -10,6 +10,7 @@ import { useTheme } from "next-themes";
 import { itemHref, type Background, type Item, type Slug } from "@ordinary/registry/catalog";
 
 const gestures: Record<Slug, string> = {
+  "workflow-router": "Run a billing request, then switch to an order update.",
   "voice-transcript": "Play, seek to a word and pause.",
   "prompt-blend": "Drag the slider and swap the weights.",
   "citation-tabs": "Switch between sources.",

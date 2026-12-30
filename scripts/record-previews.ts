@@ -253,6 +253,14 @@ type Steps = {
 };
 
 const actions: Record<Slug, (steps: Steps) => Promise<void>> = {
+  async "workflow-router"({ button, click, wait, move }) {
+    await click(button("Run Double charge"), 530);
+    await move({ x: 335, y: 201 }, 530, 12);
+    await wait(1430);
+    await click(button("Run Order status"), 640);
+    await move({ x: 218, y: 229 }, 470);
+    await wait(1440);
+  },
   async "voice-transcript"({ button, slider, click, at, wait }) {
     await click(button("Play transcript"), 620);
     await wait(710);

@@ -8,6 +8,49 @@ type Guide = {
 };
 
 export const guides: Record<Slug, Guide> = {
+  "workflow-router": {
+    usage: `"use client";
+
+import { WorkflowRouter } from "@/components/ui/workflow-router";
+
+export function Triage() {
+  return (
+    <WorkflowRouter
+      title="Inbox triage"
+      inputs={[{ id: "order", label: "Order status" }, { id: "billing", label: "Billing" }]}
+      branches={[{ id: "draft", label: "Reply" }, { id: "review", label: "Review" }]}
+      onRoute={(id) => id === "billing" ? "review" : "draft"}
+    />
+  );
+}`,
+    note: "Try Double charge, then Order status. The example uses a local rule and a short delay. For a real workflow, return the destination ID from your classifier in onRoute. Pass its signal to your request to support cancellation.",
+    keyboard:
+      "Tab to an input and press Enter or Space to run it. Press the same button again to stop, or choose a different input to replace the run. The status announces the result, including when motion is reduced.",
+    props: [
+      ["title", "string", "Heading and accessible name. Defaults to Workflow."],
+      ["source", "ReactNode", "A decorative trigger icon. Defaults to an envelope."],
+      [
+        "inputs",
+        "readonly { id: string, label: string }[]",
+        "One button per input. Use unique IDs and short labels.",
+      ],
+      [
+        "branches",
+        "readonly [Branch, Branch]",
+        "Two destinations with unique IDs, labels and optional icons.",
+      ],
+      [
+        "onRoute",
+        "(input: string, signal: AbortSignal) => string | Promise<string>",
+        "Return a branch ID. A rejection or unknown ID lets the user try again. Stale results are ignored.",
+      ],
+      [
+        "initialResult",
+        "{ input: string, branch: string }",
+        "Display a previous result on mount without calling onRoute.",
+      ],
+    ],
+  },
   "prompt-builder": {
     usage: `import { PromptBuilder } from "@/components/ui/prompt-builder";
 

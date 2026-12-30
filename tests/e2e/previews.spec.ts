@@ -65,12 +65,12 @@ test.describe("Documentation previews", () => {
     const nextLink = browserName === "webkit" ? "Alt+Tab" : "Tab";
     await link("All components").focus();
     await page.keyboard.press(nextLink);
-    await expect(link("Voice Transcript")).toBeFocused();
+    await expect(link(catalog[0].name)).toBeFocused();
     await playing(preview.locator("video"));
     await page.keyboard.press("Space");
     await expect(preview.getByRole("button", { name: "Play demo" })).toBeVisible();
     await page.keyboard.press(nextLink);
-    await expect(preview).toHaveAttribute("data-slug", "prompt-blend");
+    await expect(preview).toHaveAttribute("data-slug", catalog[1].slug);
     await link("Cloud Range").focus();
     await expect(preview.locator("img")).toHaveAttribute("src", "/backgrounds/cloud-range.png");
     await expect(preview.locator("video")).toHaveCount(0);

@@ -2,6 +2,7 @@
 
 import type { ComponentType, ReactElement } from "react";
 import type { Slug } from "@ordinary/registry/catalog";
+import { Preview as Router } from "@/examples/workflow-router";
 import { Preview as Dial } from "@/examples/mechanical-dial";
 import { Preview as Stack } from "@/examples/approval-stack";
 import { Preview as Clock } from "@/examples/overlap-clock";
@@ -56,6 +57,32 @@ function demo<T extends Values>(
 }
 
 export const demos: Record<Slug, Demo> = {
+  "workflow-router": demo(
+    Router,
+    [
+      {
+        label: "Support",
+        props: { feedback: false, title: "Inbox triage", delay: 1400, showResult: true },
+      },
+      {
+        label: "Feedback",
+        props: { feedback: true, title: "Product feedback", delay: 1100, showResult: false },
+      },
+    ],
+    [
+      { key: "title", label: "Workflow name", type: "text", length: 32 },
+      {
+        key: "delay",
+        label: "Demo latency",
+        type: "range",
+        min: 500,
+        max: 4000,
+        step: 100,
+        unit: "ms",
+      },
+      { key: "showResult", label: "Show a previous result", type: "checkbox" },
+    ],
+  ),
   "mechanical-dial": demo(
     Dial,
     [

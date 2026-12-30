@@ -28,6 +28,17 @@ export interface CatalogEntry {
 
 export const catalog = [
   {
+    slug: "workflow-router",
+    extension: "tsx",
+    name: "Workflow Router",
+    collection: "AI",
+    description:
+      "Send a sample message through a classifier and follow its path to one of two destinations.",
+    keywords:
+      "AI automation workflow flowchart branch switch trigger nodes inbox triage classify routing decision agent",
+    dependencies: ["lucide-react", "motion"],
+  },
+  {
     slug: "voice-transcript",
     extension: "tsx",
     name: "Voice Transcript",
