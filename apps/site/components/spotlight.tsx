@@ -10,10 +10,12 @@ import {
   ChevronDown,
   Layers,
   SlidersHorizontal,
+  Workflow,
   Disc3,
   type LucideIcon,
 } from "lucide-react";
 import { catalog, findItem, itemHref, type Slug } from "@ordinary/registry/catalog";
+import { Preview as Builder } from "@/examples/automation-builder";
 import { Preview as Approval } from "@/examples/approval-stack";
 import { Preview as Transcript } from "@/examples/voice-transcript";
 import { Preview as Dial } from "@/examples/mechanical-dial";
@@ -28,6 +30,14 @@ const selection = [
     icon: Box,
     hint: "Drag to spin or switch shapes.",
     demo: null,
+  },
+  {
+    slug: "automation-builder",
+    icon: Workflow,
+    hint: "Test a three-step workflow.",
+    demo: (
+      <Builder trigger="Email" action="Task" destination="Notes" delay={800} failOnce={false} />
+    ),
   },
   {
     slug: "voice-transcript",

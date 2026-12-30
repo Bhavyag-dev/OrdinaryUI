@@ -1,6 +1,6 @@
 # OrdinaryUI
 
-OrdinaryUI is a collection of 18 interactive React components and two illustrated backgrounds. Watch a short cursor demo, try a component with your own settings, then copy its source or install it with the shadcn CLI.
+OrdinaryUI is a collection of 22 interactive React components and two illustrated backgrounds. Watch a short cursor demo, try a component with your own settings, then copy its source or install it with the shadcn CLI.
 
 Prompt Blend and Image Compare use JavaScript with JSX and JSDoc prop hints. The other components use TypeScript with TSX. Each ships as a single file. TypeScript projects can import both formats with `"allowJs": true` in their compiler options.
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [the homepage](http://localhost:3000) to try five featured components and copy the install command for your selection. Browse the full [gallery](http://localhost:3000/components) or read [the docs](http://localhost:3000/docs). Hover over a name in the docs sidebar to preview it. On a touchscreen, tap the play icon. Choose the name itself for the interactive playground, settings and code.
+Open [the homepage](http://localhost:3000) to try six featured components and copy the install command for your selection. Browse the full [gallery](http://localhost:3000/components) or read [the docs](http://localhost:3000/docs). Hover over a name in the docs sidebar to preview it. On a touchscreen, tap the play icon. Choose the name itself for the interactive playground, settings and code.
 
 Use **Copy for AI** on a component page to copy a prompt, configured example, source file or install command. Opening Cursor, ChatGPT, Claude or v0 passes the selected settings to that service. The prompt links to the public component and example on GitHub, so web assistants can access them even during local development.
 
@@ -24,6 +24,17 @@ npx shadcn@latest add http://localhost:3000/r/mechanical-dial.json
 ```
 
 The development and production build commands regenerate the registry from [the source files](./packages/registry/src). If you serve the site at another address, set `ORDINARY_URL` to that origin when running the commands.
+
+## AI workflows
+
+Try the [AI collection](http://localhost:3000/components?collection=ai) without credentials. The demos use local data and never schedule a job or send a message.
+
+- [Automation Builder](./packages/registry/src/automation-builder.tsx) passes text through three selectable steps and retries from a failed step.
+- [Workflow Router](./packages/registry/src/workflow-router.tsx) animates the branch returned by your classifier.
+- [Context Chat](./packages/registry/src/context-chat.tsx) accepts plain text or a stream of chunks and keeps a draft for each source.
+- [Agent Schedule](./packages/registry/src/agent-schedule.tsx) emits a five-field UTC cron expression. Pausing or clearing the selection returns `null`.
+
+See the [working examples](./apps/site/examples) for the sample callbacks. Use your own backend for model requests and job scheduling.
 
 ## Check the project
 

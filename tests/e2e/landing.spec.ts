@@ -63,6 +63,12 @@ test("the featured example, recording, guide and install command follow the same
       item.extension === "jsx" ? "JavaScript file" : "TypeScript file",
     );
   };
+  await choose("automation-builder");
+  await showcase.getByRole("combobox", { name: "AI action" }).selectOption("Owner");
+  await showcase.getByRole("button", { name: "Test run" }).click();
+  await expect(
+    showcase.getByRole("region", { name: "Automation builder", exact: true }).getByRole("status"),
+  ).toContainText("Test passed. • Mira");
   await choose("voice-transcript");
   await choose("approval-stack");
   await showcase.getByRole("button", { name: "Approve", exact: true }).click();

@@ -24,9 +24,15 @@ Once the component is installed, **Copy customized example** gives you a working
 
 To work with an assistant, open **Copy for AI** beside the preview. You can copy a prompt or open it in Cursor, ChatGPT, Claude or v0. The prompt includes the settings you chose under **Customize**.
 
+## Try an AI workflow
+
+In [Automation Builder](/components/automation-builder), choose **Email**, **Owner** and **JSON**. Select **Test run** to extract Mira’s name from a sample email. Switch to the [Retry preset](/components/automation-builder?variant=Retry) to see how a failed save reuses the previous result.
+
+The examples run locally. In your app, connect each step’s `run` callback to your service. Pass the supplied abort signal to `fetch` so stopping a run also cancels an in-flight request.
+
 ## Explore the collections
 
-- [AI](/components?collection=ai) includes [prompt templates](/components/prompt-builder), [voice transcripts](/components/voice-transcript), [citations](/components/citation-tabs) and controls for agent runs and context.
+- [AI](/components?collection=ai) includes [Context Chat](/components/context-chat) for questions about a source, [Workflow Router](/components/workflow-router) for branching decisions and [Agent Schedule](/components/agent-schedule) for recurring tasks. You can also explore [prompt templates](/components/prompt-builder), [voice transcripts](/components/voice-transcript) and [citations](/components/citation-tabs).
 - [Buttons](/components?collection=buttons) let people [hold to confirm](/components/hold-button), [choose an alternative action](/components/split-button) or [undo an action](/components/intent-button).
 - [Review](/components?collection=review) covers requests, [suggested edits](/components/patch-review), [saved versions](/components/revision-rail) and itemized receipts.
 - [Time](/components?collection=time) includes [Overlap Clock](/components/overlap-clock) for finding a meeting time across time zones.
