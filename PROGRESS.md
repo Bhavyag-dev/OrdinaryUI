@@ -12,6 +12,8 @@ The site uses a plain wordmark while the logo is undecided. Open [the logo studi
 - [x] Support swiping, keyboard review and undo in Approval Stack.
 - [x] Give each background a guide with responsive crop previews, sample headings, CSS and original PNG downloads.
 - [x] Show cursor demos for all 18 components in both themes, with still previews for reduced motion.
+- [x] Ship JSX and TSX source files with matching examples, syntax highlighting and Markdown guides.
+- [x] Include copy and assistant actions for every component, using its current settings and package manager.
 - [x] Install all 18 registry items in a clean ES2022 React project and compile the 18 usage snippets and all 38 preset examples.
 - [x] Check unit behavior, browser flows, keyboard input, mobile layout, contrast and dark mode.
 - [x] Run the production build and test it in Chromium and WebKit.

@@ -15,6 +15,8 @@ pnpm dev
 
 Open [the gallery](http://localhost:3000/components) or [the docs](http://localhost:3000/docs). Hover over a name in the docs sidebar to preview it. On a touchscreen, tap the play icon. Choose the name itself for the interactive playground, settings and code.
 
+Use **Copy for AI** on a component page to copy a prompt, configured example, source file or install command. Opening Cursor, ChatGPT, Claude or v0 passes the selected settings to that service. The prompt links to the public component and example on GitHub, so web assistants can access them even during local development.
+
 To install a component in a React 19 project with Tailwind CSS v4, leave OrdinaryUI running and run the following command in the consuming project.
 
 ```sh
@@ -54,3 +56,5 @@ See [the contributor notes](./PROGRESS.md#adding-to-the-library) for adding a co
 ## License
 
 [MIT](./LICENSE)
+
+The four provider icons come from [Lobe Icons](https://github.com/lobehub/lobe-icons) v1.107.0 under the [MIT license](./apps/site/public/providers/LICENSE).

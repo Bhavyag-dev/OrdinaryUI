@@ -165,10 +165,6 @@
   .narrow-nav nav {
     grid-template-columns: 1fr;
   }
-  .preview-toolbar .icon-button,
-  .preview-toolbar .customize-button {
-    width: 30px;
-  }
   .preview-toolbar [role="tab"] {
     padding-inline: 7px;
   }

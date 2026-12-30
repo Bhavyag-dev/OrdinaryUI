@@ -37,14 +37,21 @@ function selectRunner(name: Runner) {
   window.dispatchEvent(new Event(key));
 }
 
-export function InstallCommand({ slug, init = false }: { slug?: Slug; init?: boolean }) {
+export function useInstallCommand(slug?: Slug) {
   const origin = useSyncExternalStore(
     subscribe,
     () => location.origin,
     () => "http://localhost:3000",
   );
   const runner = useSyncExternalStore(watch, preference, () => "npm" as const);
-  const command = `${runners[runner]} shadcn@latest ${init ? "init" : `add ${origin}/r/${slug}.json`}`;
+  const command = `${runners[runner]} shadcn@latest ${slug ? `add ${origin}/r/${slug}.json` : "init"}`;
+  return { command, runner };
+}
+
+type InstallProps = { slug: Slug; init?: never } | { init: true; slug?: never };
+
+export function InstallCommand({ slug }: InstallProps) {
+  const { command, runner } = useInstallCommand(slug);
   return (
     <div className="install-command">
       <div className="code-bar">

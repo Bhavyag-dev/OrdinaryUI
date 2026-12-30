@@ -347,6 +347,7 @@
   margin-bottom: 10px;
 }
 .component-preview {
+  container: preview / inline-size;
   margin-top: 28px;
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -361,6 +362,7 @@
   border-bottom: 1px solid var(--line);
 }
 .preview-toolbar [role="tablist"],
+.preview-actions,
 .variant-controls {
   display: flex;
   align-items: center;
@@ -368,6 +370,10 @@
 }
 .preview-toolbar [role="tablist"] {
   margin-right: auto;
+}
+.preview-actions {
+  gap: 1px;
+  margin-right: 10px;
 }
 .preview-toolbar [role="tab"],
 .variant-controls button {
@@ -395,6 +401,160 @@
 .customize-button[aria-expanded="true"] {
   color: var(--ink);
   background: var(--wash);
+}
+.ai-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 35px;
+  min-width: 128px;
+  padding-inline: 11px 8px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 540;
+  white-space: nowrap;
+  background: var(--well);
+  box-shadow: var(--shadow);
+  transition: background var(--speed);
+}
+.ai-trigger > span {
+  flex: 1;
+}
+.ai-trigger > svg:last-child {
+  color: var(--muted);
+}
+.ai-trigger:hover,
+.ai-trigger[data-state="open"] {
+  background: var(--wash);
+}
+.ai-trigger[data-state="open"] > svg:last-child {
+  rotate: 180deg;
+}
+.ai-menu {
+  z-index: 30;
+  width: min(248px, 100vw - 24px);
+  max-height: var(--radix-dropdown-menu-content-available-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 5px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--raised);
+  box-shadow:
+    0 2px 5px #1111130a,
+    0 14px 42px -8px #1111132e;
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+}
+.dark .ai-menu {
+  box-shadow:
+    0 6px 24px #0005,
+    0 16px 50px -10px #0008;
+}
+.ai-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted);
+  padding: 6px 11px 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.ai-section span {
+  font: 11px var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.ai-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13.5px;
+  font-weight: 470;
+}
+.ai-menu [data-highlighted] {
+  background: var(--wash);
+  outline: none;
+}
+.ai-menu [role="separator"] {
+  height: 1px;
+  background: var(--line);
+  margin: 5px 7px 2px;
+}
+.ai-menu svg,
+.provider-icon {
+  color: var(--secondary);
+}
+.provider-icon {
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: center/contain no-repeat;
+}
+.ai-menu .end-icon {
+  margin-left: auto;
+  color: var(--muted);
+}
+.ai-menu [data-highlighted] :is(svg, .provider-icon) {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ai-menu[data-state="open"] {
+    animation: open-menu 150ms var(--ease);
+  }
+  @keyframes open-menu {
+    from {
+      transform: scale(0.97);
+      opacity: 0;
+    }
+  }
+}
+@media (pointer: coarse) {
+  .ai-menu [role="menuitem"] {
+    min-height: 44px;
+  }
+}
+@container preview (440px <= width < 590px) {
+  .preview-toolbar .customize-button {
+    padding: 0;
+    margin: 0;
+    width: 36px;
+  }
+  .customize-button span {
+    display: none;
+  }
+}
+@container preview (width < 440px) {
+  .preview-toolbar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .preview-actions {
+    order: 1;
+    width: 100%;
+    margin: 0;
+    padding-top: 5px;
+    border-top: 1px solid var(--line);
+  }
+  .preview-toolbar .customize-button {
+    padding-inline: 8px;
+    gap: 5px;
+    margin-right: 0;
+  }
+  .preview-toolbar [aria-label="Customize"] {
+    margin-right: auto;
+  }
+  .ai-trigger {
+    min-width: 118px;
+    gap: 5px;
+    padding-inline: 8px;
+  }
 }
 .preview-options {
   border-top: 1px solid var(--line);
@@ -647,14 +807,6 @@
   }
   .demo {
     padding-bottom: 110px;
-  }
-  .preview-toolbar .customize-button {
-    padding: 0;
-    margin: 0;
-    width: 36px;
-  }
-  .customize-button span {
-    display: none;
   }
   .preview-options {
     padding: 17px 16px 14px;

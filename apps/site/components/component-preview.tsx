@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useId, useState, useEffect, useRef } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { Maximize2, RotateCcw, SlidersHorizontal } from "lucide-react";
-import { findItem, type Slug } from "@ordinary/registry/catalog";
+import type { Item, Slug } from "@ordinary/registry/catalog";
+import { AiActions } from "./ai-actions";
 import { PreviewButton } from "./demo-preview";
 import { demos, type Field, type Values } from "./example";
 import { CopyButton } from "./copy-button";
@@ -177,15 +178,19 @@ function exampleCode(source: string, props: Values) {
 }
 
 export function ComponentPreview({
-  slug,
+  item,
+  example,
   source,
   children,
 }: {
-  slug: Slug;
+  item: Item;
+  example: string;
   source: string;
   children: React.ReactNode;
 }) {
+  const { slug } = item;
   const preview = usePreview(slug);
+  const configured = exampleCode(example, preview.props);
   const [custom, setCustom] = useState(false);
   const [tab, setTab] = useState("preview");
   const id = useId();
@@ -202,42 +207,45 @@ export function ComponentPreview({
           <Tabs.Trigger value="preview">Preview</Tabs.Trigger>
           <Tabs.Trigger value="code">Code</Tabs.Trigger>
         </Tabs.List>
-        <PreviewButton item={findItem(slug)!} label className="customize-button" />
-        <button
-          type="button"
-          aria-label="Customize"
-          title="Customize"
-          className="icon-button customize-button"
-          aria-expanded={custom && tab === "preview"}
-          aria-controls={id}
-          onClick={() => {
-            setTab("preview");
-            setCustom(tab !== "preview" || !custom);
-          }}
-        >
-          <SlidersHorizontal size={15} />
-          <span>Customize</span>
-        </button>
-        <button
-          type="button"
-          aria-label="Reset preview"
-          title="Reset preview"
-          className="icon-button"
-          onClick={() => {
-            setTab("preview");
-            preview.reset();
-          }}
-        >
-          <RotateCcw size={16} />
-        </button>
-        <Link
-          href={`/demo/${slug}${preview.query}`}
-          aria-label="Open standalone demo"
-          className="icon-button"
-          title="Open standalone demo"
-        >
-          <Maximize2 size={16} />
-        </Link>
+        <div className="preview-actions">
+          <PreviewButton item={item} label className="customize-button" />
+          <button
+            type="button"
+            aria-label="Customize"
+            title="Customize"
+            className="icon-button customize-button"
+            aria-expanded={custom && tab === "preview"}
+            aria-controls={id}
+            onClick={() => {
+              setTab("preview");
+              setCustom(tab !== "preview" || !custom);
+            }}
+          >
+            <SlidersHorizontal size={15} />
+            <span>Customize</span>
+          </button>
+          <button
+            type="button"
+            aria-label="Reset preview"
+            title="Reset preview"
+            className="icon-button"
+            onClick={() => {
+              setTab("preview");
+              preview.reset();
+            }}
+          >
+            <RotateCcw size={16} />
+          </button>
+          <Link
+            href={`/demo/${slug}${preview.query}`}
+            aria-label="Open standalone demo"
+            className="icon-button"
+            title="Open standalone demo"
+          >
+            <Maximize2 size={16} />
+          </Link>
+        </div>
+        <AiActions item={item} source={source} example={configured} settings={preview.props} />
       </div>
       <Tabs.Content value="preview" forceMount className="preview-pane">
         {preview.stage}
@@ -255,7 +263,7 @@ export function ComponentPreview({
           </div>
           <div className="custom-footer">
             <span>Copy this setup after installing the component.</span>
-            <CopyButton text={exampleCode(source, preview.props)} label="Copy customized example" />
+            <CopyButton text={configured} label="Copy customized example" />
           </div>
         </div>
       </Tabs.Content>

@@ -3,21 +3,14 @@
 import { Check, Copy, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export function CopyButton({
-  text,
-  label = "Copy",
-  iconOnly = false,
-}: {
-  text: string;
-  label?: string;
-  iconOnly?: boolean;
-}) {
+export function useCopy(label: string) {
   const [copied, setCopied] = useState<string>();
+  const trigger = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const selection = useRef<HTMLTextAreaElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
-  async function copy() {
+  async function copy(text: string) {
     clearTimeout(timer.current);
     try {
       await navigator.clipboard.writeText(text);
@@ -32,16 +25,17 @@ export function CopyButton({
       selection.current.select();
     }
   }
-  const title = copied === text ? "Copied" : label;
-  return (
-    <>
-      <button type="button" className="copy-button" title={title} onClick={copy} aria-label={title}>
-        {copied === text ? <Check size={15} /> : <Copy size={15} />}
-        <span role="status" className={iconOnly ? "sr-only" : undefined}>
-          {title}
-        </span>
-      </button>
-      <dialog ref={dialog} aria-label={label} className="manual-copy">
+  return {
+    trigger,
+    copied,
+    copy,
+    fallback: (
+      <dialog
+        ref={dialog}
+        aria-label={label}
+        className="manual-copy"
+        onClose={() => trigger.current?.focus({ preventScroll: true })}
+      >
         <div>
           <strong>{label}</strong>
           <button
@@ -61,6 +55,37 @@ export function CopyButton({
           onFocus={(e) => e.currentTarget.select()}
         />
       </dialog>
+    ),
+  };
+}
+
+export function CopyButton({
+  text,
+  label = "Copy",
+  iconOnly = false,
+}: {
+  text: string;
+  label?: string;
+  iconOnly?: boolean;
+}) {
+  const { trigger, copied, copy, fallback } = useCopy(label);
+  const title = copied === text ? "Copied" : label;
+  return (
+    <>
+      <button
+        ref={trigger}
+        type="button"
+        className="copy-button"
+        title={title}
+        onClick={() => copy(text)}
+        aria-label={title}
+      >
+        {copied === text ? <Check size={15} /> : <Copy size={15} />}
+        <span role="status" className={iconOnly ? "sr-only" : undefined}>
+          {title}
+        </span>
+      </button>
+      {fallback}
     </>
   );
 }

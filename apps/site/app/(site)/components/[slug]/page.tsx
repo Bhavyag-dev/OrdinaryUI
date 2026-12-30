@@ -48,8 +48,9 @@ export default async function ComponentDetail({ params }: Props) {
         <p>{item.description}</p>
       </header>
       <ComponentPreview
-        slug={slug}
-        source={example.replace("@ordinary/registry/", "@/components/ui/")}
+        item={item}
+        example={example.replace("@ordinary/registry/", "@/components/ui/")}
+        source={source}
       >
         <CodeBlock name={filename} code={source} source />
       </ComponentPreview>
