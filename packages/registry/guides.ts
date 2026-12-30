@@ -8,6 +8,48 @@ type Guide = {
 };
 
 export const guides: Record<Slug, Guide> = {
+  "context-chat": {
+    usage: `"use client";
+
+import { ContextChat } from "@/components/ui/context-chat";
+
+export function ProjectChat() {
+  return (
+    <ContextChat
+      sources={[
+        { id: "launch", label: "Launch notes", suggestions: ["When do we launch?"] },
+        { id: "design", label: "Design review", suggestions: ["What changed?"] },
+      ]}
+      onAsk={async ({ source, messages, signal }) => {
+        const response = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ source, messages }),
+          signal,
+        });
+        if (!response.ok) throw new Error("Request failed");
+        return response.text();
+      }}
+    />
+  );
+}`,
+    note: "Try a suggested question or ask about a date, owner or blocker. This demo looks up sample notes locally. The usage snippet expects your own /api/ask endpoint returning plain text. To stream, return an async iterable of text chunks from onAsk. Each source keeps its messages and draft while mounted.",
+    keyboard:
+      "Choose a source with the native select. Enter sends a message and Shift+Enter inserts a line break. Escape in the composer stops a response. Tab to Retry after a stop or failure. Use Show previous messages to revisit earlier exchanges. Reduced motion presents the complete answer at once.",
+    props: [
+      [
+        "sources",
+        "readonly ChatSource[]",
+        "Each source needs a unique id and label. Include optional suggestions and initialMessages with a user or assistant role and text.",
+      ],
+      [
+        "onAsk",
+        "(request: ChatRequest) => Answer | Promise<Answer>",
+        "Receives the source ID, message history and abort signal. Return plain text or an async iterable of text chunks. Switching sources, clearing or stopping cancels the request.",
+      ],
+      ["placeholder", "string", "Hint shown in the empty composer."],
+    ],
+  },
   "workflow-router": {
     usage: `"use client";
 

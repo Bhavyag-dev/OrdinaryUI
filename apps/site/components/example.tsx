@@ -2,6 +2,7 @@
 
 import type { ComponentType, ReactElement } from "react";
 import type { Slug } from "@ordinary/registry/catalog";
+import { Preview as Chat } from "@/examples/context-chat";
 import { Preview as Router } from "@/examples/workflow-router";
 import { Preview as Dial } from "@/examples/mechanical-dial";
 import { Preview as Stack } from "@/examples/approval-stack";
@@ -57,6 +58,24 @@ function demo<T extends Values>(
 }
 
 export const demos: Record<Slug, Demo> = {
+  "context-chat": demo(
+    Chat,
+    [
+      {
+        label: "Launch",
+        props: { design: false, empty: false, stream: true, placeholder: "Ask a follow-up…" },
+      },
+      {
+        label: "Design",
+        props: { design: true, empty: true, stream: true, placeholder: "Ask about the review…" },
+      },
+    ],
+    [
+      { key: "placeholder", label: "Placeholder", type: "text", length: 44 },
+      { key: "stream", label: "Stream the answer", type: "checkbox" },
+      { key: "empty", label: "Start with empty threads", type: "checkbox" },
+    ],
+  ),
   "workflow-router": demo(
     Router,
     [

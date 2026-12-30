@@ -39,6 +39,17 @@ export const catalog = [
     dependencies: ["lucide-react", "motion"],
   },
   {
+    slug: "context-chat",
+    extension: "tsx",
+    name: "Context Chat",
+    collection: "AI",
+    description:
+      "Ask questions about a note, stream the answer and switch sources without losing a draft.",
+    keywords:
+      "AI chatbox chat bot chatbot messages prompt composer thread assistant text stream input conversation RAG files document sources",
+    dependencies: ["lucide-react", "motion"],
+  },
+  {
     slug: "voice-transcript",
     extension: "tsx",
     name: "Voice Transcript",

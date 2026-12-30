@@ -253,6 +253,14 @@ type Steps = {
 };
 
 const actions: Record<Slug, (steps: Steps) => Promise<void>> = {
+  async "context-chat"({ button, click, move, wait }) {
+    await click(button("Who owns it?"), 620);
+    await move({ x: 224, y: 160 }, 450);
+    await wait(1080);
+    await click(button("Any blockers?"), 460);
+    await move({ x: 321, y: 197 }, 510);
+    await wait(1140);
+  },
   async "workflow-router"({ button, click, wait, move }) {
     await click(button("Run Double charge"), 530);
     await move({ x: 335, y: 201 }, 530, 12);
