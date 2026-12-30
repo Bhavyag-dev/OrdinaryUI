@@ -1,0 +1,40 @@
+import { InstallCommand } from "@/components/install-command";
+
+export const metadata = { title: "Installation" };
+
+# Installation
+
+Start with a React 19 project using TypeScript and Tailwind CSS v4. The components work in a client-rendered app or a Next.js App Router project.
+
+## Use the CLI
+
+Run this once in your project if you don’t already have a `components.json` file. Choose the directory aliases that match your app.
+
+<InstallCommand init />
+
+Then add a component. This example installs [Mechanical Dial](/components/mechanical-dial) and its icon dependency into your project.
+
+<InstallCommand slug="mechanical-dial" />
+
+The command uses the address of this site. If you're running OrdinaryUI locally, keep the site running until the installation finishes.
+
+## Copy a source file
+
+Open a component and choose **Code**. Copy the file into your app, install the dependencies listed below the example, then paste in the usage snippet. Adjust the import path if you use a different component folder.
+
+## Styling and themes
+
+The components use Tailwind utilities and inherit your font. Make sure Tailwind scans the folder where you keep the copied source. For a class-based dark theme, add this variant after the Tailwind import in your global stylesheet.
+
+```css
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+```
+
+Apply `dark` to the document root to switch themes. To follow the system preference, keep Tailwind’s default variant. Use the `className` prop for layout and edit the copied file for deeper changes.
+
+## Working with an agent
+
+The [component index](/llms.txt) lists every guide and the [full reference](/llms-full.txt) combines the props, usage examples and keyboard notes. The [registry](/r/registry.json) describes the available files and dependencies.
+
+[Explore all components →](/components)
