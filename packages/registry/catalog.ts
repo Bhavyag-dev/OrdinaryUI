@@ -50,6 +50,17 @@ export const catalog = [
     dependencies: ["lucide-react", "motion"],
   },
   {
+    slug: "agent-schedule",
+    extension: "tsx",
+    name: "Agent Schedule",
+    collection: "AI",
+    description:
+      "Pick the days and time for a recurring task, watch the sky change and copy its UTC cron expression.",
+    keywords:
+      "AI workflow automation recurring schedule scheduler trigger task digest brief report repeat weekly timer cron job agent",
+    dependencies: ["lucide-react", "motion"],
+  },
+  {
     slug: "voice-transcript",
     extension: "tsx",
     name: "Voice Transcript",

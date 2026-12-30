@@ -253,6 +253,19 @@ type Steps = {
 };
 
 const actions: Record<Slug, (steps: Steps) => Promise<void>> = {
+  async "agent-schedule"({ slider, at, move, press, release, click, wait, button }) {
+    await move(await at(slider, 0.365), 540);
+    await press();
+    await move(await at(slider, 0.825), 1500, 0);
+    await release();
+    await wait(560);
+    await click(button("Saturday"), 420);
+    await wait(400);
+    await move(await at(slider, 0.825), 350);
+    await press();
+    await move(await at(slider, 0.385), 1200, 0);
+    await release();
+  },
   async "context-chat"({ button, click, move, wait }) {
     await click(button("Who owns it?"), 620);
     await move({ x: 224, y: 160 }, 450);

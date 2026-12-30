@@ -1,5 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
+import {
+  AgentSchedule,
+  agentCron,
+  type AgentPlan,
+} from "../../packages/registry/src/agent-schedule";
 import { ContextChat, type ChatRequest } from "../../packages/registry/src/context-chat";
 import { WorkflowRouter } from "../../packages/registry/src/workflow-router";
 
@@ -129,4 +134,30 @@ test("chat recovers from a broken stream with a single copy of the question", as
   });
   expect(screen.getByRole("status").textContent).toBe("Part two");
   expect(screen.getByRole("log").textContent?.match(/Question/g)).toHaveLength(1);
+});
+
+test("UTC schedules normalize clock bounds, skip duplicates and never run on an empty selection", () => {
+  const plan: AgentPlan = { enabled: true, days: [1, 2, 3, 4, 5], minute: 507 };
+  expect(agentCron(plan)).toBe("30 8 * * 1-5");
+  expect(agentCron({ ...plan, days: [6, 0, 6], minute: 1439 })).toBe("45 23 * * 0,6");
+  expect(agentCron({ ...plan, days: [5, 6, 0, 1, 2, 3, 4], minute: -5 })).toBe("0 0 * * *");
+  expect(agentCron({ ...plan, days: [5, 4, 1, 2, 0], minute: 90 })).toBe("30 1 * * 0-2,4-5");
+  expect(agentCron({ ...plan, days: [] })).toBeNull();
+  expect(agentCron({ ...plan, enabled: false })).toBeNull();
+});
+
+test("controlled schedule reports the next plan and waits for the owner to accept changes", () => {
+  const plan: AgentPlan = { enabled: true, days: [0], minute: 540 };
+  const change = vi.fn();
+  const { rerender } = render(<AgentSchedule value={plan} onChange={change} />);
+  const cron = screen.getByLabelText("UTC cron expression") as HTMLInputElement;
+  fireEvent.click(button("Monday"));
+  const next = { ...plan, days: [1, 0] as const };
+  expect(change).toHaveBeenLastCalledWith(next, "0 9 * * 0-1");
+  expect(cron.value).toBe("0 9 * * 0");
+  rerender(<AgentSchedule value={next} onChange={change} />);
+  expect(cron.value).toBe("0 9 * * 0-1");
+  fireEvent.click(screen.getByRole("switch"));
+  expect(change).toHaveBeenLastCalledWith({ ...next, enabled: false }, null);
+  expect(cron.value).toBe("0 9 * * 0-1");
 });

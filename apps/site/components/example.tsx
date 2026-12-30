@@ -2,6 +2,7 @@
 
 import type { ComponentType, ReactElement } from "react";
 import type { Slug } from "@ordinary/registry/catalog";
+import { Preview as Schedule } from "@/examples/agent-schedule";
 import { Preview as Chat } from "@/examples/context-chat";
 import { Preview as Router } from "@/examples/workflow-router";
 import { Preview as Dial } from "@/examples/mechanical-dial";
@@ -58,6 +59,37 @@ function demo<T extends Values>(
 }
 
 export const demos: Record<Slug, Demo> = {
+  "agent-schedule": demo(
+    Schedule,
+    [
+      {
+        label: "Morning",
+        props: { title: "Morning brief", initialMinute: 510, repeat: "Weekdays", enabled: true },
+      },
+      {
+        label: "Evening",
+        props: { title: "Weekly digest", initialMinute: 1200, repeat: "Fridays", enabled: true },
+      },
+    ],
+    [
+      { key: "title", label: "Task name", type: "text", length: 28 },
+      {
+        key: "initialMinute",
+        label: "Start time (UTC)",
+        type: "range",
+        min: 0,
+        max: 1425,
+        step: 15,
+      },
+      {
+        key: "repeat",
+        label: "Repeat",
+        type: "select",
+        options: ["Weekdays", "Fridays", "Weekends", "Every day"],
+      },
+      { key: "enabled", label: "Enabled", type: "checkbox" },
+    ],
+  ),
   "context-chat": demo(
     Chat,
     [

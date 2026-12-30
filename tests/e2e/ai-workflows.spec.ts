@@ -68,3 +68,71 @@ test("stopping with the mouse never submits the draft being composed", async ({ 
   await expect(chat.getByRole("textbox")).toHaveValue("Still typing");
   await expect(chat.getByRole("log")).not.toContainText("Still typing");
 });
+
+test("schedule edits, copies and pauses a UTC job from the keyboard", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          document.body.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto("/demo/agent-schedule");
+  const time = page.getByRole("slider", { name: "Run time in UTC" });
+  const active = page.getByRole("switch", { name: "Enable schedule" });
+  const cron = page.getByLabel("UTC cron expression");
+  await expect(cron).toHaveValue("30 8 * * 1-5");
+  await time.press("ArrowRight");
+  await expect(time).toHaveAttribute("aria-valuetext", "08:45 UTC");
+  await page.getByRole("button", { name: "Saturday" }).press("Space");
+  await expect(cron).toHaveValue("45 8 * * 1-6");
+  const copy = page.getByRole("button", { name: "Copy cron expression" });
+  await copy.press("Enter");
+  await expect(copy).toHaveText("Copied");
+  await expect(page.locator("body")).toHaveAttribute("data-copied", "45 8 * * 1-6");
+  await active.press("Space");
+  await expect(page.getByText("Schedule paused")).toBeVisible();
+  await expect(cron).toHaveCount(0);
+  await expect(copy).toHaveCount(0);
+  await time.press("End");
+  await active.press("Enter");
+  await expect(cron).toHaveValue("45 23 * * 1-6");
+  await time.press("Home");
+  await expect(cron).toHaveValue("0 0 * * 1-6");
+});
+
+test("a Friday digest can be rescheduled and copied without clipboard permission", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async () => {
+          throw new Error("Denied");
+        },
+      },
+    });
+  });
+  await page.goto("/components/agent-schedule?variant=Evening");
+  const job = page.getByRole("region", { name: "Weekly digest schedule" });
+  const cron = job.getByLabel("UTC cron expression");
+  await expect(cron).toHaveValue("0 20 * * 5");
+  await job.getByRole("button", { name: "Friday" }).click();
+  await expect(job.getByText("Choose at least one day")).toBeVisible();
+  await expect(cron).toHaveCount(0);
+  await job.getByRole("button", { name: "Sunday" }).click();
+  await expect(cron).toHaveValue("0 20 * * 0");
+  await job.getByRole("button", { name: "Copy cron expression" }).click();
+  await expect(job.getByText("Copy manually")).toBeVisible();
+  await expect(cron).toBeFocused();
+  expect(
+    await cron.evaluate((input: HTMLInputElement) =>
+      input.value.slice(input.selectionStart!, input.selectionEnd!),
+    ),
+  ).toBe("0 20 * * 0");
+  await job.getByRole("button", { name: "Saturday" }).click();
+  await expect(cron).toHaveValue("0 20 * * 0,6");
+  await expect(job.getByText("Copy manually")).toHaveCount(0);
+});

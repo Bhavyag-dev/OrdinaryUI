@@ -8,6 +8,43 @@ type Guide = {
 };
 
 export const guides: Record<Slug, Guide> = {
+  "agent-schedule": {
+    usage: `"use client";
+
+import { useState } from "react";
+import { AgentSchedule, type AgentPlan } from "@/components/ui/agent-schedule";
+
+export function DigestSchedule() {
+  const [plan, setPlan] = useState<AgentPlan>({
+    enabled: true,
+    days: [5],
+    minute: 20 * 60,
+  });
+
+  return <AgentSchedule title="Weekly digest" value={plan} onChange={setPlan} />;
+}`,
+    note: "Drag the time scale or toggle a day to update the five-field cron expression. Times use UTC. This control edits a schedule locally. Pass the expression to your own scheduler to run a task. When the schedule is paused or no days are selected, agentCron(plan) returns null.",
+    keyboard:
+      "Use the arrow keys on the scale to move in 15-minute steps. Home selects midnight and End selects 23:45. Press Space on a day or the schedule switch to toggle it. If clipboard access fails, copy the selected expression manually.",
+    props: [
+      ["title", "string", "Task name. Defaults to Morning brief."],
+      [
+        "defaultValue",
+        "AgentPlan",
+        "Initial enabled state, days and minute after midnight UTC. Sunday is 0 and Saturday is 6. Defaults to weekdays at 08:30.",
+      ],
+      [
+        "value",
+        "AgentPlan",
+        "Controlled schedule. The minute rounds to the nearest quarter hour between 00:00 and 23:45.",
+      ],
+      [
+        "onChange",
+        "(plan: AgentPlan, cron: string | null) => void",
+        "Receives the new schedule and the UTC cron expression, or null when the task should not run.",
+      ],
+    ],
+  },
   "context-chat": {
     usage: `"use client";
 
