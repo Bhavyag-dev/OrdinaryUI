@@ -151,6 +151,33 @@ test("the mobile menu closes on Escape, outside interaction and navigation", asy
   await expect(home(page)).toBeInViewport();
 });
 
+test("the mobile category shortcuts reveal counts and open a filtered gallery", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/");
+  const menu = page.getByRole("navigation", { name: "Mobile", exact: true });
+  const categories = menu.getByRole("button", { name: "Browse component categories" });
+  const count = catalog.filter((item) => item.collection === "Media").length;
+  const media = menu.getByRole("link", { name: "Media " + count, exact: true });
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(categories).toHaveAttribute("aria-expanded", "false");
+  await categories.click();
+  await expect(categories).toHaveAttribute("aria-expanded", "true");
+  await expect(media).toBeVisible();
+  await categories.click();
+  await expect(media).toBeHidden();
+  await categories.press("Enter");
+  await media.click();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL("/components?collection=media");
+  await expect(page.locator(".gallery-card")).toHaveCount(count);
+  await page.getByRole("button", { name: "Open menu" }).click();
+  await expect(categories).toHaveAttribute("aria-expanded", "false");
+  await menu.getByRole("link", { name: "Components", exact: true }).click();
+  await expect(page.locator(".gallery-card")).toHaveCount(catalog.length);
+});
+
 test("both wordmarks return to the top without resetting the active homepage", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Cherry ink" }).click();

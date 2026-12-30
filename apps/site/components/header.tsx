@@ -68,6 +68,33 @@ function CategoryMenu() {
   );
 }
 
+function MobileCategories({ close }: { close: () => void }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        className="category-trigger"
+        aria-label="Browse component categories"
+        aria-expanded={expanded}
+        aria-controls={expanded ? "mobile-categories" : undefined}
+        onClick={() => setExpanded(!expanded)}
+      >
+        <ChevronDown size={18} />
+      </button>
+      {expanded && (
+        <div id="mobile-categories">
+          {categories.map(({ name, href, count }) => (
+            <NavLink key={name} href={href} onClick={close}>
+              {name} <span>{count}</span>
+            </NavLink>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 const pages = [
   {
     name: "Installation",
@@ -277,10 +304,10 @@ export function Header() {
           {name}
         </NavLink>
       );
-      return !mobile && href === "/components" ? (
+      return href === "/components" ? (
         <div key={href} className="category-link">
           {link}
-          <CategoryMenu />
+          {mobile ? <MobileCategories close={() => setMenu(false)} /> : <CategoryMenu />}
         </div>
       ) : (
         link
