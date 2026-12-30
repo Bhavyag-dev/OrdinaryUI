@@ -9,14 +9,14 @@ The site uses a plain wordmark while the logo is undecided. Open [the logo studi
 - [x] Add a homepage with the interactive Cloud Range print, six live examples, installation commands and shared navigation.
 - [x] Build the grouped gallery, search, light default theme, documentation and standalone demos. Preference changes persist across visits.
 - [x] Organize 22 components under AI, Buttons, Review, Time and Media. Keep the two PNGs and their guides under Backgrounds.
-- [x] Add a three-step automation builder, a branching workflow, streaming chat and a UTC schedule editor with local examples.
+- [x] Add a parallel workflow builder with six editable presets, a branching workflow, streaming chat and a UTC schedule editor with local examples.
 - [x] Animate the three sculptures, with pause controls and reduced motion support.
 - [x] Support swiping, keyboard review and undo in Approval Stack.
 - [x] Give each background a guide with responsive crop previews, sample headings, CSS and original PNG downloads.
 - [x] Show cursor demos for all 22 components in both themes, with still previews for reduced motion.
 - [x] Ship JSX and TSX source files with matching examples, syntax highlighting and Markdown guides.
 - [x] Include copy and assistant actions for every component, using its current settings and package manager.
-- [x] Install all 22 registry items in a clean ES2022 React project and compile the 22 usage snippets and all 46 preset examples.
+- [x] Install all 22 registry items in a clean ES2022 React project and compile the 22 usage snippets and all 50 preset examples.
 - [x] Check unit behavior, browser flows, keyboard input, mobile layout, contrast and dark mode.
 - [x] Run the production build and test it in Chromium and WebKit.
 

@@ -34,9 +34,17 @@ const selection = [
   {
     slug: "automation-builder",
     icon: Workflow,
-    hint: "Test a three-step workflow.",
+    hint: "Add an action or test the full workflow.",
     demo: (
-      <Builder trigger="Email" action="Task" destination="Notes" delay={800} failOnce={false} />
+      <Builder
+        title="Inbox follow-up"
+        trigger="Email"
+        steps="Task,Owner,Due date"
+        combine="Brief"
+        destination="Notes"
+        delay={700}
+        failOnce={false}
+      />
     ),
   },
   {

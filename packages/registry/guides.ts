@@ -14,50 +14,60 @@ export const guides: Record<Slug, Guide> = {
 import { AutomationBuilder } from "@/components/ui/automation-builder";
 
 export function FollowUp() {
-  const note = "Mira will review the landing page by Thursday.";
+  const email = "Mira will send the revised proposal by Friday.";
   return (
     <AutomationBuilder
-      triggers={[{ id: "mail", label: "Email", preview: note, run: () => note }]}
+      title="Inbox follow-up"
+      triggers={[{ id: "mail", label: "Email", preview: email, run: () => email }]}
       actions={[
-        { id: "owner", label: "Owner", run: (text) => text.split(" will ")[0] },
-        { id: "due", label: "Due date", run: (text) => text.split(" by ")[1] },
+        { id: "task", label: "Task", run: (s) => s.split(" will ")[1].split(" by ")[0] },
+        { id: "owner", label: "Owner", run: (s) => s.split(" will ")[0] },
+        { id: "date", label: "Due date", run: (s) => s.split(" by ")[1].slice(0, -1) },
+        { id: "source", label: "Source", run: () => "Inbox" },
       ]}
-      destinations={[{
-        id: "json",
-        label: "JSON",
-        run: (result) => JSON.stringify({ result }),
+      combiners={[{
+        id: "brief", label: "Brief",
+        run: (items) => items.map(({ text }) => text).join(" · "),
       }]}
+      destinations={[{ id: "notes", label: "Notes", run: (brief) => brief }]}
+      defaultValue={{ action: "task", branches: ["owner", "date"] }}
     />
   );
 }`,
-    note: "Choose a step to change it, then select Test run. Each step passes its text to the next one. The demo extracts fields from two sample sentences locally. Use your own run callbacks for a model or workflow service. The Retry preset fails the first save so you can try that step again without repeating the AI action.",
+    note: "Select Test run, then open Run log to see what each step returned. Add step runs another action on the same input. Select an action to replace, reorder or remove it. The six examples use local data. Try Retry to repeat a failed save with the earlier results.",
     keyboard:
-      "Use Tab and arrow keys to choose an option. Enter or Space starts a test, stops a run or retries a failed step. Steps with only one choice are fixed. Changing an option clears the last result.",
+      "Tab to a step and press Enter or Space to open its menu. Use the arrow keys to navigate, Enter to select and Escape to close. Fixed steps have no menu. During a test, use Stop to cancel the run.",
     props: [
+      ["title", "string", "Workflow name shown in the toolbar. Defaults to Workflow."],
       [
         "triggers",
         "readonly AutomationTrigger[]",
-        "Starting points. Give each an id, short label, optional preview and a run(signal) callback that returns text or a promise of text.",
+        "Provide at least one trigger. Each has an id, label, optional preview and run(signal) that returns text or a promise of text. All steps accept an optional icon and detail line.",
       ],
       [
         "actions",
         "readonly AutomationStep[]",
-        "Each action needs an id, label and run(input, signal) callback. Return the transformed text. Any option can supply its own icon.",
+        "Give each action a unique id, label and run(input, signal). Selected actions run in parallel on the same trigger text. A retry keeps successful results.",
+      ],
+      [
+        "combiners",
+        "readonly AutomationCombiner[]",
+        "Optional merge functions. Each run(results, signal) receives the id, label and text of each action in display order. The default joins the results with line breaks. A single action skips this step.",
       ],
       [
         "destinations",
         "readonly AutomationStep[]",
-        "The last step receives the action result and an abort signal. Return a summary or the formatted output. Supply at least one choice for every step.",
+        "The last run(input, signal) receives the merged text or the single action’s output. Return a summary for the log. Pass the signal to fetch to support cancellation.",
       ],
       [
         "defaultValue",
         "Partial<AutomationRecipe>",
-        "Initial trigger, action and destination IDs. Each defaults to the first available choice.",
+        "Initial trigger, action, combine and destination IDs default to the first choice. Use branches for additional action IDs, in order.",
       ],
       [
         "onChange",
         "(recipe: AutomationRecipe) => void",
-        "Called when the user edits a choice. Receives all three selected IDs.",
+        "Receives the chosen IDs after an edit, undo or redo. A single action omits branches and combine.",
       ],
     ],
   },

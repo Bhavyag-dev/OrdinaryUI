@@ -64,11 +64,12 @@ test("the featured example, recording, guide and install command follow the same
     );
   };
   await choose("automation-builder");
-  await showcase.getByRole("combobox", { name: "AI action" }).selectOption("Owner");
+  await showcase.getByRole("button", { name: /^AI action · Task/ }).click();
+  await page.getByRole("menuitem", { name: /^Priority/ }).click();
   await showcase.getByRole("button", { name: "Test run" }).click();
   await expect(
     showcase.getByRole("region", { name: "Automation builder", exact: true }).getByRole("status"),
-  ).toContainText("Test passed. • Mira");
+  ).toContainText("Test passed. High · Mira · Friday");
   await choose("voice-transcript");
   await choose("approval-stack");
   await showcase.getByRole("button", { name: "Approve", exact: true }).click();

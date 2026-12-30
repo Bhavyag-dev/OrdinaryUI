@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType, ReactElement } from "react";
+import type { ComponentProps, ComponentType, ReactElement } from "react";
 import type { Slug } from "@ordinary/registry/catalog";
 import { Preview as Builder } from "@/examples/automation-builder";
 import { Preview as Schedule } from "@/examples/agent-schedule";
@@ -33,7 +33,7 @@ import { Preview as PromptBuilderDemo } from "@/examples/prompt-builder";
 export type Values = Record<string, string | boolean | number>;
 export type Field = { key: string; label: string } & (
   | { type: "range"; min: number; max: number; step: number; unit?: string }
-  | { type: "select"; options: string[] }
+  | { type: "select" | "sequence"; options: string[] }
   | { type: "text"; length: number }
   | { type: "date" | "checkbox" }
 );
@@ -41,7 +41,7 @@ type Preset<T> = { label: string; props: T };
 type Demo = {
   variants: Preset<Values>[];
   controls: (variant: number) => Field[];
-  render: (values: Values) => ReactElement;
+  render: (values: Values, onEdit?: (values: Values) => void) => ReactElement;
 };
 
 // Keep each example independently copyable. The type of its props checks every preset.
@@ -51,33 +51,87 @@ function demo<T extends Values>(
   fields:
     | ((variant: number) => Array<Field & { key: keyof NoInfer<T> & string }>)
     | Array<Field & { key: keyof NoInfer<T> & string }>,
+  interactive?: (props: NoInfer<T>, onEdit: (values: Values) => void) => ReactElement,
 ): Demo {
   return {
     variants,
     controls: typeof fields === "function" ? fields : () => fields,
-    render: (values) => <Component {...(values as T)} />,
+    render: (values, onEdit) =>
+      interactive && onEdit ? interactive(values as T, onEdit) : <Component {...(values as T)} />,
   };
 }
 
 export const demos: Record<Slug, Demo> = {
-  "automation-builder": demo(
+  "automation-builder": demo<Omit<ComponentProps<typeof Builder>, "onChange">>(
     Builder,
     [
       {
         label: "Follow-up",
         props: {
+          title: "Inbox follow-up",
           trigger: "Email",
-          action: "Task",
+          steps: "Task,Owner,Due date",
+          combine: "Brief",
           destination: "Notes",
-          delay: 800,
+          delay: 700,
+          failOnce: false,
+        },
+      },
+      {
+        label: "Leads",
+        props: {
+          title: "Lead intake",
+          trigger: "Form",
+          steps: "Company,Contact,Priority",
+          combine: "Fields",
+          destination: "JSON",
+          delay: 600,
+          failOnce: false,
+        },
+      },
+      {
+        label: "Support",
+        props: {
+          title: "Ticket triage",
+          trigger: "Ticket",
+          steps: "Topic,Priority,Owner,Record ID",
+          combine: "Brief",
+          destination: "Issue",
+          delay: 700,
+          failOnce: false,
+        },
+      },
+      {
+        label: "Meetings",
+        props: {
+          title: "Meeting notes",
+          trigger: "Call",
+          steps: "Task,Owner,Due date",
+          combine: "List",
+          destination: "Draft",
+          delay: 600,
+          failOnce: false,
+        },
+      },
+      {
+        label: "Research",
+        props: {
+          title: "Report review",
+          trigger: "File",
+          steps: "Topic,Company,Record ID",
+          combine: "Fields",
+          destination: "Doc",
+          delay: 700,
           failOnce: false,
         },
       },
       {
         label: "Retry",
         props: {
+          title: "Retry a save",
           trigger: "Form",
-          action: "Owner",
+          steps: "Owner,Company,Due date",
+          combine: "Brief",
           destination: "JSON",
           delay: 700,
           failOnce: true,
@@ -85,12 +139,38 @@ export const demos: Record<Slug, Demo> = {
       },
     ],
     [
-      { key: "trigger", label: "Trigger", type: "select", options: ["Email", "Form"] },
-      { key: "action", label: "AI action", type: "select", options: ["Task", "Owner", "Due date"] },
-      { key: "destination", label: "Save to", type: "select", options: ["Notes", "JSON"] },
+      { key: "title", label: "Workflow name", type: "text", length: 36 },
+      {
+        key: "trigger",
+        label: "Trigger",
+        type: "select",
+        options: ["Email", "Form", "Ticket", "Call", "File"],
+      },
+      {
+        key: "steps",
+        label: "Actions",
+        type: "sequence",
+        options: [
+          "Task",
+          "Owner",
+          "Due date",
+          "Priority",
+          "Company",
+          "Topic",
+          "Contact",
+          "Record ID",
+        ],
+      },
+      { key: "combine", label: "Merge as", type: "select", options: ["Brief", "Fields", "List"] },
+      {
+        key: "destination",
+        label: "Save to",
+        type: "select",
+        options: ["Notes", "JSON", "Draft", "Issue", "Doc"],
+      },
       {
         key: "delay",
-        label: "Time per step",
+        label: "Step duration",
         type: "range",
         min: 300,
         max: 1800,
@@ -99,6 +179,19 @@ export const demos: Record<Slug, Demo> = {
       },
       { key: "failOnce", label: "Fail the first save", type: "checkbox" },
     ],
+    (props, edit) => (
+      <Builder
+        {...props}
+        onChange={({ trigger, action, branches = [], combine, destination }) =>
+          edit({
+            trigger,
+            steps: [action, ...branches].join(","),
+            combine: combine ?? props.combine,
+            destination,
+          })
+        }
+      />
+    ),
   ),
   "agent-schedule": demo(
     Schedule,

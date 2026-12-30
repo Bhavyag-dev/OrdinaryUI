@@ -21,6 +21,14 @@ function readValue(field: Field, raw: string | null, original: Values[string]) {
       return raw.slice(0, field.length);
     case "select":
       return field.options.includes(raw) ? raw : original;
+    case "sequence": {
+      const steps = raw.split(",");
+      return steps.length <= field.options.length &&
+        new Set(steps).size === steps.length &&
+        steps.every((step) => field.options.includes(step))
+        ? raw
+        : original;
+    }
     case "range": {
       const n = Number(raw);
       if (!Number.isFinite(n)) return original;
@@ -44,36 +52,60 @@ function readValue(field: Field, raw: string | null, original: Values[string]) {
 function usePreview(slug: Slug) {
   const [params, update] = usePageQuery();
   const [resetKey, reset] = useState(0);
+  const [canvas, setCanvas] = useState<{ initial: string; current: string }>();
   const { variants, controls, render } = demos[slug];
   const variant = Math.max(
     0,
     variants.findIndex((v) => v.label === params.get("variant")),
   );
   const fields = controls(variant);
-  const props: Values = { ...variants[variant].props };
-  const selection = new URLSearchParams();
-  if (variant) selection.set("variant", variants[variant].label);
+  const defaults = variants[variant].props;
+  const props: Values = { ...defaults };
   for (const field of fields) {
-    const key = field.key;
-    const value = readValue(field, params.get(key), props[key]);
-    if (value !== props[key]) selection.set(key, String(value));
-    props[key] = value;
+    props[field.key] = readValue(field, params.get(field.key), defaults[field.key]);
   }
-  const query = selection.size ? "?" + selection.toString() : "";
+  function queryFor(values: Values) {
+    const selection = new URLSearchParams();
+    if (variant) selection.set("variant", variants[variant].label);
+    for (const { key } of fields) {
+      if (values[key] !== defaults[key]) selection.set(key, String(values[key]));
+    }
+    return selection.size ? "?" + selection.toString() : "";
+  }
+  const query = queryFor(props);
+  // Edits made inside the demo update share links without discarding focus or undo history.
+  const initial = canvas?.current === query ? canvas.initial : query;
+  function editCanvas(values: Values) {
+    setCanvas({ initial, current: queryFor({ ...props, ...values }) });
+    update(
+      Object.fromEntries(
+        Object.entries(values).map(([key, value]) => [
+          key,
+          value === defaults[key] ? undefined : String(value),
+        ]),
+      ),
+    );
+  }
   function preset(next: number) {
+    setCanvas(undefined);
+    reset((n) => n + 1);
     const clear = Object.fromEntries(
       variants.flatMap((_, i) => controls(i).map((f) => [f.key, undefined])),
     );
     update({ ...clear, variant: next ? variants[next].label : undefined });
   }
   function edit(key: string, value: string) {
+    if (canvas) {
+      setCanvas(undefined);
+      reset((n) => n + 1);
+    }
     update({ [key]: value === String(variants[variant].props[key]) ? undefined : value });
   }
   // Recreate samples with initial-only props, while preserving the pose of a live sculpture.
-  const key = String(resetKey) + (slug === "dither-form" ? String(variant) : query);
+  const key = resetKey + "-" + (slug === "dither-form" ? String(variant) : initial);
   const stage = (
     <div className="stage" key={key}>
-      {render(props)}
+      {render(props, editCanvas)}
     </div>
   );
   const choices = (
@@ -93,10 +125,7 @@ function usePreview(slug: Slug) {
     edit,
     query,
     restart: () => reset((n) => n + 1),
-    reset: () => {
-      preset(0);
-      reset((n) => n + 1);
-    },
+    reset: () => preset(0),
   };
 }
 
@@ -112,6 +141,8 @@ function FieldControl({
   const id = useId();
   const { key, label, type } = field;
   const set = (v: string) => edit(key, v);
+  // Ordered steps have their own controls on the workflow canvas.
+  if (type === "sequence") return null;
   if (type === "checkbox")
     return (
       <label className="check-control">

@@ -255,22 +255,14 @@ type Steps = {
 };
 
 const actions: Record<Slug, (steps: Steps) => Promise<void>> = {
-  async "automation-builder"({ stage, button, click, at, move, wait }) {
-    await click(button("Test run"), 510);
-    await move({ x: 339, y: 202 }, 370);
-    await wait(2320);
-    for (const [name, letter] of [
-      ["AI action", "o"],
-      ["Save to", "j"],
-    ]) {
-      const choice = stage.getByRole("combobox", { name });
-      await move(await at(choice, 0.62, 0.87), 470);
-      await choice.press(letter);
-      await wait(230);
-    }
-    await click(button("Test run"), 470);
-    await move({ x: 320, y: 207 }, 450);
-    await wait(2170);
+  async "automation-builder"({ button, click, at, move, wait }) {
+    await click(button("Test run"), 540);
+    await move(await at(button(/^Trigger ·/), 0.4, 1.18), 490);
+    await move(await at(button(/^AI action · Owner/), 0.94, 1.09), 690);
+    await move(await at(button(/^Merge ·/), 0.43, 1.16), 455);
+    await move(await at(button(/^Destination ·/), 0.66, 1.12), 475);
+    await move({ x: 260, y: 269 }, 465);
+    await wait(820);
   },
   async "agent-schedule"({ slider, at, move, press, release, click, wait, button }) {
     await move(await at(slider, 0.365), 540);

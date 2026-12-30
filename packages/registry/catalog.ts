@@ -66,10 +66,10 @@ export const catalog = [
     name: "Automation Builder",
     collection: "AI",
     description:
-      "Choose a trigger, an AI action and a destination. Run a test and retry just the step that failed.",
+      "Run AI actions in parallel, merge the results and retry only the steps that failed.",
     keywords:
-      "AI workflow pipeline automation builder agent recipe tool chain sequence trigger input output extract task integrations steps",
-    dependencies: ["lucide-react", "motion"],
+      "AI workflow pipeline automation builder agent recipe tool chain sequence trigger input output extract task integrations steps parallel merge editor retry",
+    dependencies: ["lucide-react", "motion", "@radix-ui/react-dropdown-menu"],
   },
   {
     slug: "voice-transcript",

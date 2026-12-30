@@ -26,7 +26,9 @@ To work with an assistant, open **Copy for AI** beside the preview. You can copy
 
 ## Try an AI workflow
 
-In [Automation Builder](/components/automation-builder), choose **Email**, **Owner** and **JSON**. Select **Test run** to extract Mira’s name from a sample email. Switch to the [Retry preset](/components/automation-builder?variant=Retry) to see how a failed save reuses the previous result.
+Open [Automation Builder](/components/automation-builder) and select **Test run**. Three actions read the same email to find the task, owner and due date. Open **Run log** to see the results and the brief they form.
+
+Use **Add step** to include **Priority**, or select a card to change the workflow. Your changes appear in the share link and copied example. Try [Support](/components/automation-builder?variant=Support) for ticket triage or [Retry](/components/automation-builder?variant=Retry) to repeat a failed save using the earlier results.
 
 The examples run locally. In your app, connect each step’s `run` callback to your service. Pass the supplied abort signal to `fetch` so stopping a run also cancels an in-flight request.
 

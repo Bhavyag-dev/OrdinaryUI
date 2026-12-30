@@ -29,7 +29,7 @@ The development and production build commands regenerate the registry from [the 
 
 Try the [AI collection](http://localhost:3000/components?collection=ai) without credentials. The demos use local data and never schedule a job or send a message.
 
-- [Automation Builder](./packages/registry/src/automation-builder.tsx) passes text through three selectable steps and retries from a failed step.
+- [Automation Builder](./packages/registry/src/automation-builder.tsx) runs actions in parallel, merges their output in the order you choose and shows a run log. Try six presets, add or reorder steps and retry a failure without rerunning successful steps.
 - [Workflow Router](./packages/registry/src/workflow-router.tsx) animates the branch returned by your classifier.
 - [Context Chat](./packages/registry/src/context-chat.tsx) accepts plain text or a stream of chunks and keeps a draft for each source.
 - [Agent Schedule](./packages/registry/src/agent-schedule.tsx) emits a five-field UTC cron expression. Pausing or clearing the selection returns `null`.

@@ -12,6 +12,7 @@
     "./guides": "./guides.ts"
   },
   "dependencies": {
+    "@radix-ui/react-dropdown-menu": "2.3.3",
     "lucide-react": "1.96.0",
     "motion": "15.0.3"
   },

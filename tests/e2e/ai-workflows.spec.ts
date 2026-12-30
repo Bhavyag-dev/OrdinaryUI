@@ -137,40 +137,154 @@ test("a Friday digest can be rescheduled and copied without clipboard permission
   await expect(job.getByText("Copy manually")).toHaveCount(0);
 });
 
-test("automation selections change the test output and can be stopped during a run", async ({
-  page,
-}) => {
-  await page.goto("/demo/automation-builder?delay=400");
+test("keyboard controls stop the workflow and run an edited recipe", async ({ page }) => {
+  await page.goto("/demo/automation-builder?delay=400&title=Keyboard+flow");
+  await expect(page.getByText("Keyboard flow")).toBeVisible();
   const builder = page.getByRole("region", { name: "Automation builder" });
-  const trigger = builder.getByRole("combobox", { name: "Trigger" });
-  const testRun = builder.getByRole("button", { name: "Test run" });
-  await testRun.press("Enter");
+  const trigger = builder.getByRole("button", { name: /^Trigger ·/ });
+  const run = builder.getByRole("button", { name: "Test run" });
+  await run.press("Enter");
   await expect(trigger).toBeDisabled();
   await builder.getByRole("button", { name: "Stop" }).press("Space");
   await expect(builder.getByRole("status")).toHaveText("Stopped");
-  await trigger.selectOption("Form");
-  await expect(builder).toContainText("Arun will export the demo clips by Monday.");
-  await builder.getByRole("combobox", { name: "AI action" }).selectOption("Due date");
-  await builder.getByRole("combobox", { name: "Save to" }).selectOption("JSON");
-  await testRun.click();
+  await trigger.press("Enter");
+  await expect(page.getByRole("menuitem", { name: /^Email/ })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: /^Form/ })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(builder).toContainText("Arun will schedule a demo for 40 seats by Monday.");
+  await builder.getByRole("button", { name: /^AI action · Task/ }).click();
+  await page.getByRole("menuitem", { name: /^Priority/ }).click();
+  await builder.getByRole("button", { name: /^Destination/ }).click();
+  await page.getByRole("menuitem", { name: /^JSON/ }).click();
+  await run.click();
   await expect(builder.getByRole("status")).toContainText("Test passed");
-  await expect(builder.locator("p")).toHaveText('{"result":"Monday"}');
+  await expect(builder.locator("p")).toHaveText('{"result":"High · Arun · Monday"}');
   await expect(trigger).toBeEnabled();
+  await builder.getByRole("button", { name: "Run log" }).click();
+  const steps = builder.getByRole("listitem");
+  await expect(steps).toHaveCount(6);
+  await expect(steps.nth(1)).toContainText("High");
+  await expect(steps.nth(2)).toContainText("Arun");
+  await expect(steps.nth(3)).toContainText("Monday");
 });
 
-test("a failed automation can reuse the extracted owner and save a second time", async ({
+test("a failed save can retry the merged output and editing clears old results", async ({
   page,
 }) => {
   await page.goto("/components/automation-builder?variant=Retry&delay=300");
   const builder = page.getByRole("region", { name: "Automation builder" });
   await builder.getByRole("button", { name: "Test run" }).click();
   await expect(builder.getByRole("status")).toHaveText("Save failed");
-  await expect(builder.locator("p")).toHaveText("Arun");
+  await expect(builder.locator("p")).toHaveText("Arun · Peak Studio · Monday");
+  await builder.getByRole("button", { name: "Run log" }).click();
+  await expect(builder.getByRole("listitem").last()).toContainText("Failed");
   await builder.getByRole("button", { name: "Retry step" }).click();
-  await expect(builder.locator("p")).toHaveText('{"result":"Arun"}');
-  await builder.getByRole("combobox", { name: "Trigger" }).selectOption("Email");
+  await expect(builder.locator("p")).toHaveText('{"result":"Arun · Peak Studio · Monday"}');
+  await expect(builder.getByRole("listitem").last()).toContainText("Done");
+  await builder.getByRole("button", { name: /^Trigger/ }).click();
+  await page.getByRole("menuitem", { name: /^Email/ }).click();
   await expect(builder.getByRole("status")).toHaveText("Sample input");
   await expect(builder).not.toContainText("Arun");
+});
+
+test("adding, reordering and removing actions updates history, copied code and the standalone demo", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let data = "";
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        async writeText(text: string) {
+          data = text;
+        },
+        async readText() {
+          return data;
+        },
+      },
+    });
+  });
+  await page.goto("/components/automation-builder");
+  const flow = page.getByRole("region", { name: "Automation builder" });
+  const button = (name: RegExp | string) => flow.getByRole("button", { name });
+  const item = (name: RegExp | string) => page.getByRole("menuitem", { name });
+  const actions = button(/^AI action ·/);
+  await expect(actions).toHaveCount(3);
+  await button("Add step").click();
+  await item(/^Priority/).click();
+  await expect(actions).toHaveCount(4);
+  await button(/^AI action · Priority/).press("Enter");
+  await item("Move up").press("Enter");
+  await expect(actions.nth(2)).toContainText("Priority");
+  await expect(actions.nth(2)).toBeFocused();
+  await actions.nth(1).click();
+  await item("Remove step").click();
+  await expect(actions).toHaveCount(3);
+  await expect(button("Add step")).toBeFocused();
+  for (const action of ["Undo edit", "Redo edit"]) {
+    if (await button(action).isVisible()) await button(action).click();
+    else {
+      await button("Add step").click();
+      await item(action).click();
+    }
+    await expect(actions).toHaveCount(action === "Undo edit" ? 4 : 3);
+  }
+  expect(new URL(page.url()).searchParams.get("steps")).toBe("Task,Priority,Due date");
+  await page.getByRole("button", { name: "Customize", exact: true }).click();
+  await page.getByRole("button", { name: "Copy customized example" }).click();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toContain('steps={"Task,Priority,Due date"}');
+  await page.getByRole("link", { name: "Open standalone demo" }).click();
+  await expect(page).toHaveURL(/\/demo\/automation-builder/);
+  await expect(actions.nth(1)).toContainText("Priority");
+  await expect(button(/^AI action · Owner/)).toHaveCount(0);
+  await page.getByRole("button", { name: "Support", exact: true }).click();
+  await expect(actions).toHaveCount(4);
+  await expect(button(/^Trigger · Ticket/)).toBeVisible();
+  await expect(button(/^Destination · Issue/)).toBeVisible();
+});
+
+test("removing the last branch bypasses the merge and adding an action restores it", async ({
+  page,
+}) => {
+  await page.goto("/demo/automation-builder?steps=Owner,Priority&combine=Fields&delay=300");
+  const builder = page.getByRole("region", { name: "Automation builder" });
+  await builder.getByRole("button", { name: /^AI action · Priority/ }).click();
+  await page.getByRole("menuitem", { name: "Remove step" }).click();
+  await expect(builder.getByRole("button", { name: /^Merge ·/ })).toHaveCount(0);
+  await builder.getByRole("button", { name: "Test run" }).click();
+  await expect(builder.locator("p")).toHaveText("Mira");
+  await builder.getByRole("button", { name: "Add step" }).click();
+  await page.getByRole("menuitem", { name: /^Due date/ }).click();
+  await expect(builder.getByRole("button", { name: /^Merge · Fields/ })).toBeVisible();
+  await expect(builder.getByRole("status")).toHaveText("Sample input");
+  await builder.getByRole("button", { name: "Test run" }).click();
+  await expect(builder.locator("p")).toHaveText("Owner — Mira Due date — Friday");
+});
+
+test("workflow connectors carry progress and respect reduced motion", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/demo/automation-builder?delay=1000");
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+  const builder = page.getByRole("region", { name: "Automation builder" });
+  await builder.getByRole("button", { name: "Test run" }).click();
+  await page.clock.runFor(980);
+  await expect(builder.getByRole("status")).toHaveText("Processing…");
+  const wire = builder.locator("path[stroke-dashoffset]").first();
+  if (await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+    await expect(wire).toHaveCount(0);
+    await expect(builder.getByRole("status").locator("svg")).toHaveCSS("animation-name", "none");
+  } else {
+    await expect(wire).toBeAttached();
+    const offset = await wire.getAttribute("stroke-dashoffset");
+    await page.clock.runFor(230);
+    expect(await wire.getAttribute("stroke-dashoffset")).not.toBe(offset);
+  }
+  await page.clock.runFor(3600);
+  await expect(builder.getByRole("status")).toContainText("Test passed");
+  await expect(wire).toHaveCount(0);
 });
 
 test("the writing indicator moves while chat streams and stays still with reduced motion", async ({

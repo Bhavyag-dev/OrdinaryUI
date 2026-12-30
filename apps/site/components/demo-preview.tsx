@@ -10,7 +10,7 @@ import { useTheme } from "next-themes";
 import { itemHref, type Background, type Item, type Slug } from "@ordinary/registry/catalog";
 
 const gestures: Record<Slug, string> = {
-  "automation-builder": "Extract a task from an email, then save an owner as JSON.",
+  "automation-builder": "Extract a task, owner and deadline in parallel, then save the brief.",
   "agent-schedule": "Slide from morning to night and add Saturday to the schedule.",
   "context-chat": "Ask about the owner, then check for blockers.",
   "workflow-router": "Run a billing request, then switch to an order update.",

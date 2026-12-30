@@ -199,7 +199,8 @@ test("automation passes output along the selected path and retries only the fail
       onChange={change}
     />,
   );
-  fireEvent.change(screen.getByRole("combobox", { name: "Trigger" }), { target: { value: "two" } });
+  fireEvent.keyDown(button("Trigger · Email"), { key: "Enter" });
+  fireEvent.click(screen.getByRole("menuitem", { name: "Form" }));
   expect(change).toHaveBeenCalledWith({ trigger: "two", action: "upper", destination: "out" });
   expect(read).not.toHaveBeenCalled();
   await act(async () => {
@@ -255,4 +256,131 @@ test("a stopped, replaced or unmounted automation never advances to the next ste
   });
   expect(action.run).not.toHaveBeenCalled();
   expect(output.run).not.toHaveBeenCalled();
+});
+
+test("a parallel run reuses successful actions and merges results in the chosen order", async () => {
+  const read = vi.fn(() => "Message");
+  let resolveTask!: (value: string) => void;
+  const task = vi.fn(
+    () =>
+      new Promise<string>((resolve) => {
+        resolveTask = resolve;
+      }),
+  );
+  const owner = vi.fn().mockRejectedValueOnce(new Error("offline")).mockResolvedValue("Eli");
+  const due = vi.fn(() => "Monday");
+  const merge = vi.fn(() => "Send invoice · Eli · Monday");
+  const save = vi.fn((s: string) => s);
+  render(
+    <AutomationBuilder
+      triggers={[{ id: "in", label: "Inbox", run: read }]}
+      actions={[
+        { id: "who", label: "Owner", run: owner },
+        { id: "what", label: "Task", run: task },
+        { id: "when", label: "Date", run: due },
+      ]}
+      combiners={[{ id: "brief", label: "Brief", run: merge }]}
+      destinations={[{ id: "out", label: "Notes", run: save }]}
+      defaultValue={{ action: "what", branches: ["who", "when", "when", "unknown"] }}
+    />,
+  );
+  await act(async () => {
+    fireEvent.click(button("Test run"));
+  });
+  for (const fn of [task, owner, due])
+    expect(fn).toHaveBeenCalledWith("Message", expect.any(AbortSignal));
+  expect(screen.getByRole("status").textContent).toBe("Processing…");
+  expect(merge).not.toHaveBeenCalled();
+  await act(async () => resolveTask("Send invoice"));
+  expect(screen.getByRole("status").textContent).toBe("Action failed");
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(button("Retry step"));
+  });
+  expect(merge).toHaveBeenCalledWith(
+    [
+      { id: "what", label: "Task", text: "Send invoice" },
+      { id: "who", label: "Owner", text: "Eli" },
+      { id: "when", label: "Date", text: "Monday" },
+    ],
+    expect.any(AbortSignal),
+  );
+  expect(save).toHaveBeenCalledWith("Send invoice · Eli · Monday", expect.any(AbortSignal));
+  for (const fn of [read, task, due, merge, save]) expect(fn).toHaveBeenCalledTimes(1);
+  expect(owner).toHaveBeenCalledTimes(2);
+});
+
+test("stopping parallel actions prevents old results reaching the merge or a new run", async () => {
+  const pending: { resolve: (text: string) => void; signal: AbortSignal }[] = [];
+  const read = vi.fn().mockReturnValueOnce("First").mockReturnValue("Second");
+  const work = (_text: string, signal: AbortSignal) =>
+    new Promise<string>((resolve) => pending.push({ resolve, signal }));
+  const save = vi.fn((s: string) => s);
+  render(
+    <AutomationBuilder
+      triggers={[{ id: "in", label: "Form", run: read }]}
+      actions={[
+        { id: "a", label: "Owner", run: work },
+        { id: "b", label: "Date", run: work },
+      ]}
+      defaultValue={{ branches: ["b"] }}
+      destinations={[{ id: "out", label: "Notes", run: save }]}
+    />,
+  );
+  await act(async () => {
+    fireEvent.click(button("Test run"));
+  });
+  expect(pending).toHaveLength(2);
+  fireEvent.click(button("Stop"));
+  expect(pending.every((request) => request.signal.aborted)).toBe(true);
+  await act(async () => {
+    fireEvent.click(button("Test run"));
+  });
+  await act(async () => {
+    pending[1].resolve("Stale date");
+    pending[0].resolve("Stale owner");
+    pending[3].resolve("Friday");
+  });
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => pending[2].resolve("Ari"));
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(save).toHaveBeenCalledWith("Ari\nFriday", expect.any(AbortSignal));
+});
+
+test("a merge retry skips its inputs, and Run again refreshes the entire workflow", async () => {
+  const input = vi.fn(() => "sample");
+  const work = vi.fn(() => "");
+  const merge = vi.fn().mockRejectedValueOnce(new Error("unavailable")).mockResolvedValue("OK");
+  const save = vi.fn((value: string) => value);
+  render(
+    <AutomationBuilder
+      triggers={[{ id: "trigger", label: "Trigger", run: input }]}
+      actions={[
+        { id: "a", label: "A", run: work },
+        { id: "b", label: "B", run: work },
+      ]}
+      defaultValue={{ branches: ["b"] }}
+      combiners={[{ id: "join", label: "Join", run: merge }]}
+      destinations={[{ id: "save", label: "Save", run: save }]}
+    />,
+  );
+  await act(async () => {
+    fireEvent.click(button("Test run"));
+  });
+  expect(screen.getByRole("status").textContent).toBe("Merge failed");
+  expect(save).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(button("Retry step"));
+  });
+  expect(input).toHaveBeenCalledTimes(1);
+  expect(work).toHaveBeenCalledTimes(2);
+  expect(merge).toHaveBeenCalledTimes(2);
+  expect(save).toHaveBeenCalledTimes(1);
+  await act(async () => {
+    fireEvent.click(button("Run again"));
+  });
+  expect(input).toHaveBeenCalledTimes(2);
+  expect(work).toHaveBeenCalledTimes(4);
+  expect(merge).toHaveBeenCalledTimes(3);
+  expect(save).toHaveBeenCalledTimes(2);
 });
