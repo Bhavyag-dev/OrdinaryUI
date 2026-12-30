@@ -83,12 +83,14 @@ test("the sculpture can be caught, thrown, paused and turned by hand", async ({ 
   await expect.poll(advance).not.toBe(adjusted);
 });
 
-test("reduced motion starts the gallery still and keeps manual controls usable", async ({
+test("reduced motion starts the homepage sculpture still and keeps manual controls usable", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await freezeClock(page, "/");
   const hero = page.locator(".sculpture");
+  await hero.scrollIntoViewIfNeeded();
+  await expect(hero.locator("canvas")).toBeInViewport({ ratio: 0.9 });
   await expect(hero.getByRole("button", { name: "Play rotation" })).toBeVisible();
   await page.clock.runFor(100);
   const initial = await print(page);
@@ -96,9 +98,13 @@ test("reduced motion starts the gallery still and keeps manual controls usable",
   await page.clock.runFor(800);
   expect(await print(page)).toBe(initial);
   await hero.getByRole("button", { name: /^Rotate knot/ }).press("ArrowLeft");
-  await page.clock.runFor(32);
+  await expect
+    .poll(async () => {
+      await page.clock.runFor(32);
+      return print(page);
+    })
+    .not.toBe(initial);
   const turned = await print(page);
-  expect(turned).not.toBe(initial);
   await page.clock.runFor(600);
   expect(await print(page)).toBe(turned);
 });

@@ -2,6 +2,8 @@
 @import "./reading.css";
 @import "./backgrounds.css";
 @import "./previews.css";
+@import "./site-shell.css";
+@import "./landing.css";
 @source "../../../packages/registry/src";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -113,53 +115,6 @@ svg.lucide {
   transform: none;
 }
 
-.site-header {
-  position: relative;
-  z-index: 5;
-  border-bottom: 1px solid var(--line);
-}
-.header-inner {
-  display: flex;
-  align-items: center;
-  min-height: 79px;
-  gap: clamp(32px, 4.5vw, 74px);
-}
-.brand {
-  flex: none;
-  font-size: 28px;
-  font-weight: 680;
-  line-height: 1.15;
-  letter-spacing: -0.065em;
-  color: var(--ink);
-}
-.main-nav,
-.header-actions,
-.site-footer nav {
-  display: flex;
-  align-items: center;
-}
-.main-nav {
-  column-gap: clamp(20px, 2.3vw, 35px);
-}
-.main-nav a,
-.mobile-nav a,
-.site-footer nav a {
-  display: flex;
-  align-items: center;
-  min-height: 36px;
-  gap: 3px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--secondary);
-  transition: color var(--speed);
-}
-.main-nav a[aria-current] {
-  color: var(--ink);
-}
-.header-actions {
-  margin-left: auto;
-  gap: 3px;
-}
 .icon-button,
 .layout-controls button {
   flex-shrink: 0;
@@ -204,10 +159,6 @@ svg.lucide {
   border-radius: 5px;
   background: var(--raised);
   border: 1px solid var(--line);
-}
-.mobile-toggle,
-.mobile-nav {
-  display: none;
 }
 .search-dialog {
   padding: 0;
@@ -316,11 +267,6 @@ html:has(dialog[open]) {
   margin: 25px 0 30px;
   letter-spacing: -0.022em;
   text-wrap: pretty;
-}
-.hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 .button {
   display: inline-flex;
@@ -445,28 +391,11 @@ html:has(dialog[open]) {
 .gallery {
   padding-bottom: 96px;
 }
-.home-gallery {
-  border-top: 1px solid var(--line);
-  padding-top: 36px;
-}
 .gallery-toolbar {
   display: flex;
   gap: 20px;
   margin-bottom: 27px;
   align-items: center;
-}
-.gallery-toolbar > h2 {
-  font-size: 28px;
-  font-weight: 545;
-  line-height: 1.2;
-  letter-spacing: -0.05em;
-}
-.gallery-toolbar sup {
-  font: 12px/1 var(--font-mono);
-  color: var(--muted);
-  letter-spacing: -0.02em;
-  top: -0.95em;
-  margin-left: 1px;
 }
 .filters {
   margin-left: auto;
@@ -676,31 +605,6 @@ html:has(dialog[open]) {
   gap: 16px;
   padding: 60px 0;
 }
-.site-footer {
-  border-top: 1px solid var(--line);
-}
-.site-footer .wrap {
-  padding: 35px 0 44px;
-  display: flex;
-  gap: 20px;
-  align-items: center;
-}
-.site-footer .brand {
-  font-size: 25px;
-}
-.site-footer span {
-  font-size: 13px;
-  color: var(--muted);
-}
-.site-footer span a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.site-footer nav {
-  margin-left: auto;
-  gap: 22px;
-}
-
 @media (hover: hover) {
   .icon-button:hover,
   .filters button:not([aria-pressed="true"]):hover,
@@ -708,8 +612,6 @@ html:has(dialog[open]) {
     background-color: var(--wash);
     color: var(--ink);
   }
-  .main-nav a:hover,
-  .site-footer nav a:hover,
   .sculpture figcaption a:hover {
     color: var(--ink);
   }
@@ -735,12 +637,6 @@ html:has(dialog[open]) {
   :root {
     --gutter: 4vw;
   }
-  .header-inner {
-    gap: 24px;
-  }
-  .main-nav {
-    gap: 18px;
-  }
   .hero {
     padding-block: 56px;
   }
@@ -756,10 +652,6 @@ html:has(dialog[open]) {
   }
 }
 @media (max-width: 940px) {
-  .header-inner {
-    min-height: 70px;
-    gap: 25px;
-  }
   .header-actions {
     gap: 2px;
   }
@@ -790,9 +682,6 @@ html:has(dialog[open]) {
   }
   .gallery-toolbar {
     gap: 12px;
-  }
-  .hero-actions {
-    gap: 8px;
   }
   .button {
     padding-inline: 13px;
@@ -825,32 +714,6 @@ html:has(dialog[open]) {
   :root {
     --gutter: 5vw;
   }
-  .header-inner {
-    min-height: 66px;
-  }
-  .brand {
-    font-size: 26px;
-  }
-  .main-nav,
-  .github,
-  .separator {
-    display: none;
-  }
-  .mobile-toggle {
-    display: grid;
-  }
-  .mobile-nav {
-    display: grid;
-    position: absolute;
-    inset: 100% 0 auto;
-    background: var(--page);
-    border-block: 1px solid var(--line);
-    padding: 12px var(--gutter) 18px;
-    box-shadow: 0 15px 20px -15px #0002;
-  }
-  .mobile-nav a {
-    min-height: 44px;
-  }
   .hero {
     display: flex;
     flex-direction: column;
@@ -872,16 +735,10 @@ html:has(dialog[open]) {
     max-width: 520px;
     aspect-ratio: 1.48;
   }
-  .home-gallery {
-    padding-top: 28px;
-  }
   .gallery-toolbar {
     flex-wrap: wrap;
     row-gap: 20px;
     margin-bottom: 22px;
-  }
-  .gallery-toolbar > h2 {
-    font-size: 25px;
   }
   .layout-controls {
     margin-left: auto;
@@ -912,17 +769,6 @@ html:has(dialog[open]) {
     min-width: 0;
     font-size: 16px;
   }
-  .site-footer .wrap {
-    flex-wrap: wrap;
-    gap: 18px;
-  }
-  .site-footer .wrap > span {
-    order: 3;
-    width: 100%;
-  }
-  .site-footer nav {
-    gap: 16px;
-  }
   .gallery {
     padding-bottom: 60px;
   }
@@ -939,10 +785,6 @@ html:has(dialog[open]) {
   }
   .hero-copy {
     padding-bottom: 0;
-  }
-  .hero-actions .button {
-    font-size: 13px;
-    padding-inline: 12px;
   }
   .filters {
     margin-inline: -2px;
@@ -999,18 +841,6 @@ html:has(dialog[open]) {
   .hero p {
     font-size: 16px;
   }
-  .hero-actions .button {
-    padding-inline: 11px;
-  }
-  .hero-actions .button.primary svg {
-    margin-left: 0;
-  }
-  .site-footer nav {
-    gap: 11px;
-  }
-  .site-footer nav a {
-    font-size: 13px;
-  }
 }
 @media (max-width: 370px) {
   .sculpture .hero-form [data-playback] {
@@ -1019,20 +849,9 @@ html:has(dialog[open]) {
   .sculpture figcaption {
     gap: 4px;
   }
-  .hero-actions .button {
-    font-size: 12px;
-    padding-inline: 9px;
-    gap: 5px;
-  }
-  .hero-actions .button:not(.primary) svg {
-    display: none;
-  }
   .filters button {
     padding-inline: 5px;
     font-size: 12px;
-  }
-  .site-footer .brand {
-    font-size: 23px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

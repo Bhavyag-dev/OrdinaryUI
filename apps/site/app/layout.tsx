@@ -7,15 +7,15 @@ import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
   applicationName: "OrdinaryUI",
-  title: { default: "OrdinaryUI — Nothing ordinary about it.", template: "%s — OrdinaryUI" },
+  title: { default: "OrdinaryUI — React components with character", template: "%s — OrdinaryUI" },
   description:
-    "An open-source collection of interactive React components for everyday interfaces. Explore working examples and copy the source.",
+    "Explore interactive React components and illustrated backgrounds. Try live examples and copy the JavaScript, TypeScript or Tailwind CSS for your project.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className="light" suppressHydrationWarning>
-      <body>
+      <body id="top">
         <Providers>{children}</Providers>
       </body>
     </html>

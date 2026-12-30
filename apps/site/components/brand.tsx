@@ -1,12 +1,12 @@
-import Link from "next/link";
+import { NavLink } from "./nav-link";
 
 export const repositoryUrl = "https://github.com/Bhavyag-dev/OrdinaryUI";
 
 export function Brand() {
   return (
-    <Link className="brand" aria-label="OrdinaryUI home" href="/">
+    <NavLink className="brand" aria-label="OrdinaryUI home" href="/">
       OrdinaryUI
-    </Link>
+    </NavLink>
   );
 }
 

@@ -1,33 +1,30 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { Sculpture } from "@/components/sculpture";
-import { Gallery } from "@/components/gallery";
+import { Landscape } from "@/components/landscape";
+import { Spotlight } from "@/components/spotlight";
 
 export default function Home() {
   return (
     <>
-      <section className="wrap hero" aria-labelledby="hero-title">
-        <div className="hero-copy">
-          <h1 id="hero-title">
-            Nothing <em>ordinary</em>
-            <br />
-            about it.
-          </h1>
-          <p>
-            Open-source React components for everyday interfaces. Try them here, then take the code.
-          </p>
-          <div className="hero-actions">
-            <Link className="button primary" href="#components">
-              Explore components <ArrowRight size={17} />
-            </Link>
-            <Link className="button" href="/docs">
-              <BookOpen size={17} /> Documentation
-            </Link>
-          </div>
+      <Landscape>
+        <h1 id="intro-title">
+          React components
+          <br />
+          with <em className="display-serif">character.</em>
+        </h1>
+        <p>
+          Open-source UI and backgrounds built with Tailwind CSS. Try them live, then copy the code.
+        </p>
+        <div className="landing-links">
+          <Link className="button primary" href="/components">
+            Browse components <ArrowRight size={17} />
+          </Link>
+          <Link className="button" href="/docs">
+            <BookOpen size={17} /> Documentation
+          </Link>
         </div>
-        <Sculpture />
-      </section>
-      <Gallery />
+      </Landscape>
+      <Spotlight />
     </>
   );
 }

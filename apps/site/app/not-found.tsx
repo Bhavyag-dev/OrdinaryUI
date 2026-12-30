@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Header } from "@/components/header";
+import { Footer } from "@/components/footer";
 import { Sculpture } from "@/components/sculpture";
 
 export default function NotFound() {
@@ -22,6 +23,7 @@ export default function NotFound() {
         </div>
         <Sculpture />
       </main>
+      <Footer />
     </>
   );
 }

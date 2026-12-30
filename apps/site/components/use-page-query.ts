@@ -1,8 +1,19 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { useSearchParams } from "next/navigation";
 
 const changed = "ordinary:query";
+
+// Next links can change a query without a popstate event, including when a
+// visitor uses the header to clear filters on the current page.
+export function PageQueryEvents() {
+  const params = useSearchParams();
+  useEffect(() => {
+    window.dispatchEvent(new Event(changed));
+  }, [params]);
+  return null;
+}
 
 function subscribe(update: () => void) {
   window.addEventListener("popstate", update);

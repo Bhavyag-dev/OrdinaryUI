@@ -7,11 +7,12 @@ import { DitherForm } from "@ordinary/registry/dither-form";
 
 const shapes = ["knot", "bloom", "orbit"] as const;
 
-export function Sculpture() {
+export function useSculpture() {
   const [index, setIndex] = useState(0);
   const shape = shapes[index];
   const variant = shape[0].toUpperCase() + shape.slice(1);
-  return (
+  const href = index ? `/components/dither-form?variant=${variant}` : "/components/dither-form";
+  const figure = (
     <figure className="sculpture">
       <div className="registration" aria-hidden="true">
         {[0, 1, 2, 3].map((index) => (
@@ -31,10 +32,7 @@ export function Sculpture() {
         >
           <ChevronLeft size={16} />
         </button>
-        <Link
-          href={index ? `/components/dither-form?variant=${variant}` : "/components/dither-form"}
-          aria-live="polite"
-        >
+        <Link href={href} aria-live="polite">
           <span>Fig. 0{index + 1}</span> {shape} <ArrowUpRight size={13} />
         </Link>
         <button
@@ -48,4 +46,9 @@ export function Sculpture() {
       </figcaption>
     </figure>
   );
+  return { figure, href };
+}
+
+export function Sculpture() {
+  return useSculpture().figure;
 }

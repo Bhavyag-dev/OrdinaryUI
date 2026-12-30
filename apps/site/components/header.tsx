@@ -3,17 +3,70 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowUpRight, CornerDownLeft, Menu, Search, X } from "lucide-react";
-import { itemHref, searchCatalog } from "@ordinary/registry/catalog";
+import * as Dropdown from "@radix-ui/react-dropdown-menu";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  CornerDownLeft,
+  Menu,
+  Search,
+  X,
+} from "lucide-react";
+import { catalog, collections, itemHref, searchCatalog } from "@ordinary/registry/catalog";
 import { Brand, GithubIcon, repositoryUrl } from "./brand";
 import { ThemeToggle } from "./theme-toggle";
+import { NavLink } from "./nav-link";
 
 const navigation = [
+  { name: "Home", href: "/" },
   { name: "Components", href: "/components" },
   { name: "Backgrounds", href: "/backgrounds" },
   { name: "Docs", href: "/docs" },
   { name: "Changelog", href: "/changelog" },
 ];
+
+const categories = collections
+  .filter((name) => name !== "Backgrounds")
+  .map((name) => ({
+    name,
+    count: catalog.filter((item) => item.collection === name).length,
+    href: "/components?collection=" + name.toLowerCase(),
+  }));
+
+function CategoryMenu() {
+  return (
+    <Dropdown.Root modal={false}>
+      <Dropdown.Trigger className="category-trigger" aria-label="Browse component categories">
+        <ChevronDown size={14} />
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content
+          className="category-menu"
+          align="start"
+          alignOffset={-94}
+          sideOffset={12}
+          collisionPadding={12}
+          loop
+        >
+          <Dropdown.Item asChild>
+            <NavLink href="/components">
+              All components <ArrowRight size={15} />
+            </NavLink>
+          </Dropdown.Item>
+          <Dropdown.Separator />
+          {categories.map(({ name, href, count }) => (
+            <Dropdown.Item asChild key={name}>
+              <NavLink href={href}>
+                {name} <span>{count}</span>
+              </NavLink>
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
 
 const pages = [
   {
@@ -210,18 +263,29 @@ export function Header() {
     };
   }, [menu]);
 
-  const links = navigation.map(({ name, href }) => (
-    <Link
-      key={name}
-      href={href}
-      aria-current={
-        pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined
-      }
-      onClick={() => setMenu(false)}
-    >
-      {name}
-    </Link>
-  ));
+  const links = (mobile = false) =>
+    navigation.map(({ name, href }) => {
+      const link = (
+        <NavLink
+          key={href}
+          href={href}
+          aria-current={
+            pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined
+          }
+          onClick={() => setMenu(false)}
+        >
+          {name}
+        </NavLink>
+      );
+      return !mobile && href === "/components" ? (
+        <div key={href} className="category-link">
+          {link}
+          <CategoryMenu />
+        </div>
+      ) : (
+        link
+      );
+    });
 
   return (
     <header
@@ -236,7 +300,7 @@ export function Header() {
       <div className="wrap header-inner">
         <Brand />
         <nav className="main-nav" aria-label="Main">
-          {links}
+          {links()}
         </nav>
         <div className="header-actions">
           <SearchDialog />
@@ -265,7 +329,10 @@ export function Header() {
         </div>
         {menu && (
           <nav ref={menuPanel} id="mobile-nav" className="mobile-nav" aria-label="Mobile">
-            {links}
+            {links(true)}
+            <NavLink href="/docs/installation" onClick={() => setMenu(false)}>
+              Installation
+            </NavLink>
             <a
               href={repositoryUrl}
               target="_blank"

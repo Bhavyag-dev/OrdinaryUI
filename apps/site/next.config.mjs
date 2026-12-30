@@ -6,9 +6,21 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 /** @type {import('next').NextConfig} */
 const config = {
   devIndicators: false,
-  // Older gallery links opened the viewer directly.
   async redirects() {
     return [
+      // Preserve filters and view settings from the original homepage gallery.
+      {
+        source: "/",
+        has: [{ type: "query", key: "collection" }],
+        destination: "/components",
+        permanent: false,
+      },
+      {
+        source: "/",
+        has: [{ type: "query", key: "view", value: "list|grid" }],
+        destination: "/components",
+        permanent: false,
+      },
       {
         source: "/components/voice-bloom",
         destination: "/components/voice-transcript",

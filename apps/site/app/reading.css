@@ -7,8 +7,8 @@
 }
 .docs-nav .wide-nav {
   position: sticky;
-  top: 26px;
-  max-height: calc(100dvh - 52px);
+  top: calc(var(--bar-height) + 20px);
+  max-height: calc(100dvh - var(--bar-height) - 44px);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

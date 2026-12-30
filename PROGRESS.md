@@ -6,6 +6,7 @@ The site uses a plain wordmark while the logo is undecided. Open [the logo studi
 
 - [x] Review comparable libraries and document 50 concepts and 11 release choices.
 - [x] Establish a pnpm workspace and compatible framework versions.
+- [x] Add a homepage with the interactive Cloud Range print, five live examples, installation commands and shared navigation.
 - [x] Build the grouped gallery, search, light default theme, documentation and standalone demos. Preference changes persist across visits.
 - [x] Organize 18 components under AI, Buttons, Review, Time and Media. Keep the two PNGs and their guides under Backgrounds.
 - [x] Animate the three sculptures, with pause controls and reduced motion support.

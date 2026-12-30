@@ -1,18 +1,18 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight, LayoutGrid, Rows3, Search, X } from "lucide-react";
 import { collections, findCollection, itemHref, searchCatalog } from "@ordinary/registry/catalog";
 import { BackgroundCard, BackgroundTools } from "./backgrounds";
 import { galleryExample } from "./example";
 import { PreviewButton } from "./demo-preview";
-import { usePageQuery } from "./use-page-query";
+import { PageQueryEvents, usePageQuery } from "./use-page-query";
 
-export function Gallery({ mode = "home" }: { mode?: "home" | "catalog" | "backgrounds" }) {
-  const isHome = mode === "home";
+export function Gallery({ mode }: { mode: "catalog" | "backgrounds" }) {
   const art = mode === "backgrounds";
   const [params, update] = usePageQuery();
-  const query = isHome ? "" : (params.get("q") ?? "");
+  const query = params.get("q") ?? "";
   const list = params.get("view") === "list";
   const filter = art ? "Backgrounds" : findCollection(params.get("collection"));
   const items = searchCatalog(query, filter);
@@ -30,39 +30,33 @@ export function Gallery({ mode = "home" }: { mode?: "home" | "catalog" | "backgr
     : [{ name: filter, entries: components }];
   return (
     <section
-      className={`gallery ${isHome ? "home-gallery" : ""}`}
+      className="gallery"
       id="components"
       aria-label={art ? "Background gallery" : "Component gallery"}
     >
+      <Suspense fallback={null}>
+        <PageQueryEvents />
+      </Suspense>
       <div className="wrap">
-        {!isHome && (
-          <div className="page-head">
-            <h1>{art ? "Backgrounds" : "Components"}</h1>
-            <p>
-              {art
-                ? "Preview a background, copy its CSS or download the original PNG."
-                : "Explore by category, try a live demo and copy the code."}
-            </p>
-          </div>
-        )}
+        <div className="page-head">
+          <h1>{art ? "Backgrounds" : "Components"}</h1>
+          <p>
+            {art
+              ? "Preview a background, copy its CSS or download the original PNG."
+              : "Explore by category, try a live demo and copy the code."}
+          </p>
+        </div>
         <div className={art ? "gallery-toolbar artwork-toolbar" : "gallery-toolbar"}>
-          {isHome ? (
-            <h2>
-              {filter ?? "Components"}{" "}
-              <sup>{mixed && !list ? components.length : items.length}</sup>
-            </h2>
-          ) : (
-            <label className="catalog-search">
-              <Search size={16} />
-              <input
-                type="search"
-                aria-label={art ? "Filter backgrounds" : "Filter components"}
-                placeholder={art ? "Filter backgrounds..." : "Filter components..."}
-                value={query}
-                onChange={(e) => update({ q: e.target.value || undefined })}
-              />
-            </label>
-          )}
+          <label className="catalog-search">
+            <Search size={16} />
+            <input
+              type="search"
+              aria-label={art ? "Filter backgrounds" : "Filter components"}
+              placeholder={art ? "Filter backgrounds..." : "Filter components..."}
+              value={query}
+              onChange={(e) => update({ q: e.target.value || undefined })}
+            />
+          </label>
           {art && <BackgroundTools />}
           {!art && (
             <div className="filters" role="group" aria-label="Filter by collection">
@@ -169,7 +163,7 @@ export function Gallery({ mode = "home" }: { mode?: "home" | "catalog" | "backgr
                   <BackgroundCard
                     item={item}
                     href={itemHref(item)}
-                    eager={(!mixed || (components.length < 4 && !isHome)) && index < 2}
+                    eager={(!mixed || components.length < 4) && index < 2}
                     key={item.slug}
                   />
                 ))}

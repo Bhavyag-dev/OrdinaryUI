@@ -101,7 +101,7 @@ test("filter the gallery, review a request, and undo it", async ({ page }) => {
 });
 
 test("intent and context controls work in the gallery", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/components");
   await page.getByRole("button", { name: "Archive", exact: true }).click();
   await page.getByRole("button", { name: "Confirm archive" }).click();
   await page.getByRole("button", { name: "Archived Undo" }).click();
@@ -166,14 +166,16 @@ test("all component pages have a matching source and standalone route", async ({
   }
 });
 
-test("the gallery has no automated accessibility violations in both themes", async ({ page }) => {
-  await page.goto("/");
-  for (const mode of ["light", "dark"]) {
-    await expect(page.locator("html")).toHaveClass(new RegExp(mode));
-    const audit = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
-    if (mode === "light") await page.getByRole("button", { name: "Toggle color theme" }).click();
-  }
-});
+for (const route of ["/", "/components"]) {
+  test(`${route} has no automated accessibility violations in both themes`, async ({ page }) => {
+    await page.goto(route);
+    for (const mode of ["light", "dark"]) {
+      await expect(page.locator("html")).toHaveClass(new RegExp(mode));
+      const audit = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(audit.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([]);
+      if (mode === "light") await page.getByRole("button", { name: "Toggle color theme" }).click();
+    }
+  });
+}
