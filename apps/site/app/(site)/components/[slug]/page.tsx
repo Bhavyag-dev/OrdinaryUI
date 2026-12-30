@@ -100,13 +100,13 @@ export default async function ComponentDetail({ params }: Props) {
       </section>
       <nav aria-label="More components" className="page-turn">
         {previous && (
-          <Link href={`/components/${previous.slug}`} rel="prev">
+          <Link href={`/components/${previous.slug}`} rel="prev" data-preview>
             <ArrowLeft size={15} />
             {previous.name}
           </Link>
         )}
         {next && (
-          <Link href={`/components/${next.slug}`} rel="next">
+          <Link href={`/components/${next.slug}`} rel="next" data-preview>
             {next.name}
             <ArrowRight size={15} />
           </Link>

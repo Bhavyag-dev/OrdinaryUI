@@ -294,7 +294,7 @@
   .narrow-nav summary::-webkit-details-marker {
     display: none;
   }
-  .narrow-nav[open] svg {
+  .narrow-nav[open] > summary svg {
     rotate: 180deg;
   }
   .narrow-nav nav {

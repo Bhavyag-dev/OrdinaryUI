@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { collections, itemHref, library } from "@ordinary/registry/catalog";
 import { ArrowRight, ChevronDown } from "lucide-react";
+import { PreviewButton } from "./demo-preview";
 
 export function DocsActions() {
   return (
@@ -33,6 +34,7 @@ const sections = [
     links: library
       .filter((item) => item.collection === name)
       .map((item) => ({
+        item,
         label: item.name,
         href: itemHref(item),
       })),
@@ -46,22 +48,41 @@ export function DocsNav() {
     const menu = list.current;
     const current = menu?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!menu || !current) return;
+    // The sidebar starts below the header, then sticks closer to the viewport edge.
+    const fit = () => {
+      const top = menu.getBoundingClientRect().top;
+      menu.style.maxHeight = Math.max(160, innerHeight - top - 24) + "px";
+    };
+    fit();
+    window.addEventListener("scroll", fit, { passive: true });
+    window.addEventListener("resize", fit);
     // Keep the active guide in view without scrolling the page itself.
     const item = current.getBoundingClientRect();
     const bounds = menu.getBoundingClientRect();
     if (item.bottom > bounds.bottom || item.top < bounds.top) {
       menu.scrollTop += item.top - bounds.top - menu.clientHeight / 2;
     }
+    return () => {
+      window.removeEventListener("scroll", fit);
+      window.removeEventListener("resize", fit);
+    };
   }, [path]);
   const navigation = (
     <nav aria-label="Documentation">
       {sections.map(({ name, links }) => (
         <div key={name} className="nav-section">
           <strong>{name}</strong>
-          {links.map(({ href, label }) => (
-            <Link aria-current={path === href ? "page" : undefined} key={href} href={href}>
-              {label}
-            </Link>
+          {links.map((link) => (
+            <div className="guide-row" key={link.href}>
+              <Link
+                aria-current={path === link.href ? "page" : undefined}
+                href={link.href}
+                data-preview={"item" in link || undefined}
+              >
+                {link.label}
+              </Link>
+              {"item" in link && <PreviewButton item={link.item} />}
+            </div>
           ))}
         </div>
       ))}

@@ -1,0 +1,54 @@
+# OrdinaryUI
+
+OrdinaryUI is a collection of 18 interactive React components and two illustrated backgrounds. Watch a short cursor demo, try a component with your own settings, then copy its TypeScript source or install it with the shadcn CLI.
+
+## Run locally
+
+Use Node.js 22.18 or newer and pnpm 10.34.10.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open [the gallery](http://localhost:3000/components) or [the docs](http://localhost:3000/docs). Hover over a name in the docs sidebar to preview it. On a touchscreen, tap the play icon. Choose the name itself for the interactive playground, settings and code.
+
+To install a component in a React 19 project with Tailwind CSS v4, leave OrdinaryUI running and run the following command in the consuming project.
+
+```sh
+npx shadcn@latest add http://localhost:3000/r/mechanical-dial.json
+```
+
+The development and production build commands regenerate the registry from [the source files](./packages/registry/src). If you serve the site at another address, set `ORDINARY_URL` to that origin when running the commands.
+
+## Check the project
+
+```sh
+pnpm typecheck
+pnpm lint
+pnpm format:check
+pnpm test
+pnpm exec playwright install chromium webkit
+pnpm build
+pnpm test:e2e
+```
+
+The browser tests start the production build on port 3217. Set `ORDINARY_TEST_PORT` to use another port.
+
+## Record a cursor demo
+
+The site serves the checked-in recordings. Only contributors updating a demo need FFmpeg with libx264 and Playwright Chromium.
+
+Start the site, then run the recording command in another terminal. Pass one or more component slugs or omit them to refresh the entire library.
+
+```sh
+pnpm record:previews prompt-blend hold-button
+```
+
+The [recorder](./scripts/record-previews.ts) drives the standalone examples with a mouse in an isolated browser. It saves a silent MP4 and a WebP poster for each theme in [the preview directory](./apps/site/public/previews). Check the recordings in both themes before committing them.
+
+See [the contributor notes](./PROGRESS.md#adding-to-the-library) for adding a component, category or background.
+
+## License
+
+[MIT](./LICENSE)

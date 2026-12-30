@@ -75,13 +75,13 @@ export default async function BackgroundDetail({ params }: Props) {
       </section>
       <nav aria-label="More backgrounds" className="page-turn">
         {previous && (
-          <Link href={itemHref(previous)} rel="prev">
+          <Link href={itemHref(previous)} rel="prev" data-preview>
             <ArrowLeft size={15} />
             {previous.name}
           </Link>
         )}
         {next && (
-          <Link href={itemHref(next)} rel="next">
+          <Link href={itemHref(next)} rel="next" data-preview>
             {next.name}
             <ArrowRight size={15} />
           </Link>

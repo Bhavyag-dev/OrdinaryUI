@@ -8,7 +8,11 @@ const components: MDXComponents = {
         {children}
       </a>
     ) : (
-      <Link href={href} {...props}>
+      <Link
+        href={href}
+        data-preview={/^\/(components|backgrounds)\//.test(href) || undefined}
+        {...props}
+      >
         {children}
       </Link>
     ),

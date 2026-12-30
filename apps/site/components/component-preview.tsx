@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useId, useState, useEffect, useRef } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import { Maximize2, RotateCcw, SlidersHorizontal } from "lucide-react";
-import type { Slug } from "@ordinary/registry/catalog";
+import { findItem, type Slug } from "@ordinary/registry/catalog";
+import { PreviewButton } from "./demo-preview";
 import { demos, type Field, type Values } from "./example";
 import { CopyButton } from "./copy-button";
 import { ThemeToggle } from "./theme-toggle";
@@ -201,6 +202,7 @@ export function ComponentPreview({
           <Tabs.Trigger value="preview">Preview</Tabs.Trigger>
           <Tabs.Trigger value="code">Code</Tabs.Trigger>
         </Tabs.List>
+        <PreviewButton item={findItem(slug)!} label className="customize-button" />
         <button
           type="button"
           aria-label="Customize"

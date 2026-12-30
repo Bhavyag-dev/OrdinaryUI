@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Header } from "@/components/header";
+import { LibraryMain } from "@/components/link-previews";
 import { Brand, repositoryUrl } from "@/components/brand";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -10,9 +11,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         Skip to content
       </a>
       <Header />
-      <main id="main" tabIndex={-1}>
-        {children}
-      </main>
+      <LibraryMain>{children}</LibraryMain>
       <footer className="site-footer">
         <div className="wrap">
           <Brand />

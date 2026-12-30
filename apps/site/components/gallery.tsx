@@ -5,6 +5,7 @@ import { ArrowUpRight, LayoutGrid, Rows3, Search, X } from "lucide-react";
 import { collections, findCollection, itemHref, searchCatalog } from "@ordinary/registry/catalog";
 import { BackgroundCard, BackgroundTools } from "./backgrounds";
 import { galleryExample } from "./example";
+import { PreviewButton } from "./demo-preview";
 import { usePageQuery } from "./use-page-query";
 
 export function Gallery({ mode = "home" }: { mode?: "home" | "catalog" | "backgrounds" }) {
@@ -109,7 +110,7 @@ export function Gallery({ mode = "home" }: { mode?: "home" | "catalog" | "backgr
         {list ? (
           <div className="component-list">
             {items.map((item) => (
-              <Link href={itemHref(item)} key={item.slug}>
+              <Link href={itemHref(item)} key={item.slug} data-preview>
                 <strong>{item.name}</strong>
                 <p>{item.description}</p>
                 <span>{item.collection}</span>
@@ -145,6 +146,7 @@ export function Gallery({ mode = "home" }: { mode?: "home" | "catalog" | "backgr
                                 {!grouped && !filter && <span>{item.collection}</span>}
                               </Link>
                             </h3>
+                            <PreviewButton item={item} />
                           </article>
                         );
                       })}
