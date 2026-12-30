@@ -4,7 +4,11 @@ export const metadata = { title: "Installation" };
 
 # Installation
 
-Start with a React 19 project using TypeScript and Tailwind CSS v4. The components work in a client-rendered app or a Next.js App Router project.
+Start with React 19 and Tailwind CSS v4. The components work in a client-rendered app or a Next.js App Router project.
+
+Check the filename under **Code**. [Prompt Blend](/components/prompt-blend) and [Image Compare](/components/image-compare) use JavaScript (`.jsx`). Components with more involved data and events, like [Approval Stack](/components/approval-stack), use TypeScript (`.tsx`). The usage example matches the source file.
+
+In a TypeScript project, set `"allowJs": true` in the compiler options of `tsconfig.json` to import JSX files. Their JSDoc comments provide prop hints in your editor.
 
 ## Use the CLI
 

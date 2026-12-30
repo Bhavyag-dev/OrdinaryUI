@@ -6,6 +6,8 @@
   "private": true,
   "exports": {
     "./catalog": "./catalog.ts",
+    "./image-compare": "./src/image-compare.jsx",
+    "./prompt-blend": "./src/prompt-blend.jsx",
     "./*": "./src/*.tsx",
     "./guides": "./guides.ts"
   },

@@ -13,15 +13,8 @@ const range = {
   label: "Cloud Range",
 };
 
-export function Preview({
-  reversed,
-  position,
-  reveal,
-}: {
-  reversed: boolean;
-  position: number;
-  reveal: boolean;
-}) {
+/** @param {{ reversed: boolean, position: number, reveal: boolean }} props */
+export function Preview({ reversed, position, reveal }) {
   return (
     <ImageCompare
       before={reversed ? range : ridge}

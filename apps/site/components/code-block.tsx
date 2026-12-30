@@ -1,6 +1,7 @@
 import { createHighlighterCore } from "shiki/core";
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
 import css from "shiki/langs/css.mjs";
+import jsx from "shiki/langs/jsx.mjs";
 import tsx from "shiki/langs/tsx.mjs";
 import light from "shiki/themes/github-light.mjs";
 import dark from "shiki/themes/github-dark.mjs";
@@ -8,7 +9,7 @@ import { CopyButton } from "./copy-button";
 
 const highlighter = createHighlighterCore({
   engine: createJavaScriptRegexEngine(),
-  langs: [tsx, css],
+  langs: [jsx, tsx, css],
   themes: [light, dark],
 });
 
@@ -23,7 +24,7 @@ export async function CodeBlock({
 }) {
   const shiki = await highlighter;
   const html = shiki.codeToHtml(code.trimEnd(), {
-    lang: name.endsWith(".css") ? "css" : "tsx",
+    lang: name.endsWith(".css") ? "css" : name.endsWith(".jsx") ? "jsx" : "tsx",
     themes: { light: "github-light", dark: "github-dark" },
     defaultColor: false,
   });

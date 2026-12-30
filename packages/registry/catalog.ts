@@ -23,11 +23,13 @@ export interface CatalogEntry {
   description: string;
   keywords: string;
   dependencies: string[];
+  extension: "jsx" | "tsx";
 }
 
 export const catalog = [
   {
     slug: "voice-transcript",
+    extension: "tsx",
     name: "Voice Transcript",
     collection: "AI",
     description:
@@ -38,6 +40,7 @@ export const catalog = [
   },
   {
     slug: "prompt-blend",
+    extension: "jsx",
     name: "Prompt Blend",
     collection: "AI",
     description:
@@ -48,6 +51,7 @@ export const catalog = [
   },
   {
     slug: "citation-tabs",
+    extension: "tsx",
     name: "Citation Tabs",
     collection: "AI",
     description:
@@ -58,6 +62,7 @@ export const catalog = [
   },
   {
     slug: "agent-trace",
+    extension: "tsx",
     name: "Agent Trace",
     collection: "AI",
     description: "Inspect a run step by step and retry the failed operation in place.",
@@ -67,6 +72,7 @@ export const catalog = [
   },
   {
     slug: "context-budget",
+    extension: "tsx",
     name: "Context Budget",
     collection: "AI",
     description: "Fit selected sources into a token limit while keeping required context intact.",
@@ -75,6 +81,7 @@ export const catalog = [
   },
   {
     slug: "prompt-builder",
+    extension: "tsx",
     name: "Prompt Builder",
     collection: "AI",
     description:
@@ -85,6 +92,7 @@ export const catalog = [
   },
   {
     slug: "intent-button",
+    extension: "tsx",
     name: "Intent Button",
     collection: "Buttons",
     description: "Confirm a change, track its progress, and reverse it from the same control.",
@@ -93,6 +101,7 @@ export const catalog = [
   },
   {
     slug: "hold-button",
+    extension: "tsx",
     name: "Hold Button",
     collection: "Buttons",
     description:
@@ -103,6 +112,7 @@ export const catalog = [
   },
   {
     slug: "split-button",
+    extension: "tsx",
     name: "Split Button",
     collection: "Buttons",
     description:
@@ -113,6 +123,7 @@ export const catalog = [
   },
   {
     slug: "approval-stack",
+    extension: "tsx",
     name: "Approval Stack",
     collection: "Review",
     description: "Review requests one at a time and undo a decision without losing your place.",
@@ -121,6 +132,7 @@ export const catalog = [
   },
   {
     slug: "patch-review",
+    extension: "tsx",
     name: "Patch Review",
     collection: "Review",
     description: "Choose which suggested edits to keep and copy the merged result.",
@@ -129,6 +141,7 @@ export const catalog = [
   },
   {
     slug: "revision-rail",
+    extension: "tsx",
     name: "Revision Rail",
     collection: "Review",
     description:
@@ -138,6 +151,7 @@ export const catalog = [
   },
   {
     slug: "paper-receipt",
+    extension: "tsx",
     name: "Paper Receipt",
     collection: "Review",
     description: "Open an itemized total, check the arithmetic and save a plain text receipt.",
@@ -147,6 +161,7 @@ export const catalog = [
   },
   {
     slug: "overlap-clock",
+    extension: "tsx",
     name: "Overlap Clock",
     collection: "Time",
     description: "Find a half hour that falls inside everyone’s working day, across time zones.",
@@ -156,6 +171,7 @@ export const catalog = [
   },
   {
     slug: "mechanical-dial",
+    extension: "tsx",
     name: "Mechanical Dial",
     collection: "Media",
     description: "Set a precise value with a turn, a drag, or a single step.",
@@ -164,6 +180,7 @@ export const catalog = [
   },
   {
     slug: "image-compare",
+    extension: "jsx",
     name: "Image Compare",
     collection: "Media",
     description:
@@ -174,6 +191,7 @@ export const catalog = [
   },
   {
     slug: "dither-form",
+    extension: "tsx",
     name: "Dither Form",
     collection: "Media",
     description: "Spin a halftone sculpture under fixed light and save the current view as a PNG.",
@@ -183,6 +201,7 @@ export const catalog = [
   },
   {
     slug: "signal-window",
+    extension: "tsx",
     name: "Signal Window",
     collection: "Media",
     description: "Select part of a waveform and measure the peak inside it.",

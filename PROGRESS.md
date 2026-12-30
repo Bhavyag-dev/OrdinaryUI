@@ -20,7 +20,7 @@ The site uses a plain wordmark while the logo is undecided. Open [the logo studi
 
 The [catalog](./packages/registry/catalog.ts) drives the filters, search results and documentation sidebar. To add another component category, add its display name to `collections` and use that name as the `collection` of a component in `catalog`.
 
-For a new component, add its self-contained file in [registry source](./packages/registry/src) and its sample in [examples](./apps/site/examples). Register the props and usage in [guides](./packages/registry/guides.ts) and the variants and controls in [the demo map](./apps/site/components/example.tsx). Running `pnpm registry` rebuilds the installable source and Markdown files.
+For a new component, add its self-contained file in [registry source](./packages/registry/src) and its sample in [examples](./apps/site/examples). Match both filenames to the slug and `extension` in the catalog. Use `jsx` with JSDoc for a simple JavaScript control or `tsx` for a typed API. Add an explicit [package export](./packages/registry/package.json) for JSX files. Register the props and usage in [guides](./packages/registry/guides.ts) and the variants and controls in [the demo map](./apps/site/components/example.tsx). Running `pnpm registry` rebuilds the installable source and Markdown files.
 
 For another PNG, place the original in [public/backgrounds](./apps/site/public/backgrounds) and add a record to `backgrounds` in the catalog. Use the filename without `.png` as the slug. Give it a description, alt text, placement advice and a sample title with its alignment. Include the pixel dimensions and set `position` to the part of the image that should stay in view in a narrow crop. Run `pnpm registry` to refresh the generated indexes.
 

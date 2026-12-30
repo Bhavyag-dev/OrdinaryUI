@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { catalog, library } from "../../packages/registry/catalog";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
+import { readFile } from "node:fs/promises";
 
 test("the standalone contact sheet can collect and export a shortlist offline", async ({
   page,
@@ -147,7 +148,18 @@ test("all component pages have a matching source and standalone route", async ({
     );
     expect((await request.get("/demo/" + item.slug)).status()).toBe(200);
     const json = await (await request.get("/r/" + item.slug + ".json")).json();
-    expect(json.files[0].content).toContain("export function " + item.name.replaceAll(" ", ""));
+    const filename = `${item.slug}.${item.extension}`;
+    expect(json.files[0].path).toBe("ui/" + filename);
+    expect(json.files[0].content).toBe(
+      await readFile(resolve("packages/registry/src", filename), "utf8"),
+    );
+    const markdown = await (await request.get(`/md/${item.slug}.md`)).text();
+    expect(markdown).toContain("~~~" + item.extension + "\n");
+    await expect(page.locator(".detail-section .code-bar > span")).toHaveText(
+      "example." + item.extension,
+    );
+    await page.getByRole("tab", { name: "Code", exact: true }).click();
+    await expect(page.locator(".component-preview .code-bar > span")).toHaveText(filename);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
     ).toBeTruthy();

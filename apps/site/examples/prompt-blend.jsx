@@ -2,7 +2,8 @@
 
 import { PromptBlend } from "@ordinary/registry/prompt-blend";
 
-export function Preview({ left, right, weight }: { left: string; right: string; weight: number }) {
+/** @param {{ left: string, right: string, weight: number }} props */
+export function Preview({ left, right, weight }) {
   return (
     <PromptBlend
       left={left.trim() || "Style A"}

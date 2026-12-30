@@ -3,21 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
 
-export interface ComparisonImage {
-  src: string;
-  alt: string;
-  label: string;
-}
+/** @typedef {{ src: string, alt: string, label: string }} ComparisonImage */
 
-export interface ImageCompareProps {
-  before: ComparisonImage;
-  after: ComparisonImage;
-  defaultPosition?: number;
-  onChange?: (position: number) => void;
-  reveal?: boolean;
-  className?: string;
-}
+/**
+ * @typedef {object} ImageCompareProps
+ * @property {ComparisonImage} before
+ * @property {ComparisonImage} after
+ * @property {number} [defaultPosition] Initial percentage shown on the left.
+ * @property {(position: number) => void} [onChange]
+ * @property {boolean} [reveal]
+ * @property {string} [className]
+ */
 
+/** @param {ImageCompareProps} props */
 export function ImageCompare({
   before,
   after,
@@ -25,12 +23,13 @@ export function ImageCompare({
   onChange,
   reveal = false,
   className = "",
-}: ImageCompareProps) {
+}) {
   const [position, setPosition] = useState(() =>
     Math.round(Math.min(100, Math.max(0, defaultPosition))),
   );
-  const [failed, setFailed] = useState<string>();
-  const slider = useRef<HTMLInputElement>(null);
+  const [failed, setFailed] = useState("");
+  /** @type {import("react").RefObject<HTMLInputElement | null>} */
+  const slider = useRef(null);
   const stop = useRef(() => {});
 
   useEffect(() => {
@@ -47,7 +46,8 @@ export function ImageCompare({
           return;
         }
         const origin = performance.now();
-        const tick = (now: number) => {
+        /** @param {number} now */
+        const tick = (now) => {
           const t = Math.min(1, Math.max(0, (now - origin) / 3100));
           // Return to the initial split with zero speed at both ends.
           const displacement = Math.sin(t * 2 * Math.PI) * Math.sin(t * Math.PI);

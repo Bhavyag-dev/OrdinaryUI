@@ -12,17 +12,18 @@ const docs = [];
 const index = [
   "# OrdinaryUI",
   "",
-  "Copy individual React 19 components into a TypeScript project with Tailwind CSS v4.",
+  "Copy individual React 19 components in JavaScript (JSX) or TypeScript (TSX) into a project with Tailwind CSS v4.",
   "",
 ];
 
 await mkdir(new URL("r/", root), { recursive: true });
 await mkdir(new URL("md/", root), { recursive: true });
 for (const component of catalog) {
-  const { slug, name, dependencies, description, collection } = component;
+  const { slug, name, dependencies, description, collection, extension } = component;
   const guide = guides[slug];
-  const code = await readFile(new URL(`${slug}.tsx`, sourceRoot), "utf8");
-  const file = { path: `ui/${slug}.tsx`, type: "registry:ui" };
+  const filename = `${slug}.${extension}`;
+  const code = await readFile(new URL(filename, sourceRoot), "utf8");
+  const file = { path: `ui/${filename}`, type: "registry:ui" };
   const item = {
     name: slug,
     type: "registry:ui",
@@ -47,9 +48,9 @@ for (const component of catalog) {
     guide.note,
     "## Install",
     "~~~sh\nnpx shadcn@latest add " + site + "/r/" + slug + ".json\n~~~",
-    `Dependencies include ${dependencies.join(", ")}.`,
+    `The component file is ${filename}. Dependencies include ${dependencies.join(", ")}.`,
     "## Example",
-    "~~~tsx\n" + guide.usage + "\n~~~",
+    `~~~${extension}\n${guide.usage}\n~~~`,
     "## Props",
     guide.props.map(([key, type, note]) => `- ${key} (${type}) — ${note}`).join("\n"),
     "- className (string) — Extra classes on the outer element.",
@@ -57,7 +58,7 @@ for (const component of catalog) {
     guide.keyboard,
     "",
   ].join("\n\n");
-  index.push(`- [${name}](/md/${slug}.md) — ${description}`);
+  index.push(`- [${name}](/md/${slug}.md) (${extension.toUpperCase()}) — ${description}`);
   docs.push(markdown);
   await write(`md/${slug}.md`, markdown);
 }

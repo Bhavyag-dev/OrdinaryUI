@@ -3,6 +3,8 @@
     "target": "ES2023",
     "lib": ["dom", "dom.iterable", "ES2023"],
     "strict": true,
+    "allowJs": true,
+    "checkJs": true,
     "noEmit": true,
     "skipLibCheck": true,
     "allowImportingTsExtensions": true,
@@ -16,6 +18,7 @@
   },
   "include": [
     "packages/**/*.tsx",
+    "packages/**/*.jsx",
     "packages/**/*.ts",
     "scripts/*.ts",
     "tests/**/*.tsx",

@@ -1,6 +1,8 @@
 # OrdinaryUI
 
-OrdinaryUI is a collection of 18 interactive React components and two illustrated backgrounds. Watch a short cursor demo, try a component with your own settings, then copy its TypeScript source or install it with the shadcn CLI.
+OrdinaryUI is a collection of 18 interactive React components and two illustrated backgrounds. Watch a short cursor demo, try a component with your own settings, then copy its source or install it with the shadcn CLI.
+
+Prompt Blend and Image Compare use JavaScript with JSX and JSDoc prop hints. The other components use TypeScript with TSX. Each ships as a single file. TypeScript projects can import both formats with `"allowJs": true` in their compiler options.
 
 ## Run locally
 

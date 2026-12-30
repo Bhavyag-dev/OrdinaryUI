@@ -3,17 +3,20 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 
-export interface PromptBlendProps {
-  left?: string;
-  right?: string;
-  value?: number;
-  defaultValue?: number;
-  onChange?: (left: number, right: number) => void;
-  className?: string;
-}
+/** @param {number} n */
+const clamp = (n) => (Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 50);
 
-const clamp = (n: number) => (Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 50);
+/**
+ * @typedef {object} PromptBlendProps
+ * @property {string} [left]
+ * @property {string} [right]
+ * @property {number} [value] Controlled percentage of the first style.
+ * @property {number} [defaultValue]
+ * @property {(left: number, right: number) => void} [onChange]
+ * @property {string} [className]
+ */
 
+/** @param {PromptBlendProps} props */
 export function PromptBlend({
   left = "Precise",
   right = "Playful",
@@ -21,21 +24,24 @@ export function PromptBlend({
   defaultValue = 65,
   onChange,
   className = "",
-}: PromptBlendProps) {
+}) {
   const [local, setLocal] = useState(defaultValue);
   const mix = clamp(value ?? local);
-  const chart = useRef<SVGSVGElement>(null);
+  /** @type {import("react").RefObject<SVGSVGElement | null>} */
+  const chart = useRef(null);
 
-  function change(next: number) {
+  /** @param {number} next */
+  function change(next) {
     if (value === undefined) setLocal(next);
     onChange?.(next, 100 - next);
   }
 
   useEffect(() => {
-    const node = chart.current!;
-    if (!node.animate || !window.IntersectionObserver) return;
+    const node = chart.current;
+    if (!node?.animate || !window.IntersectionObserver) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let sweep: Animation | undefined;
+    /** @type {Animation | undefined} */
+    let sweep;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();

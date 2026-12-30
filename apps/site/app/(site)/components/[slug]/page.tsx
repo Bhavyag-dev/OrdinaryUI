@@ -24,7 +24,8 @@ export async function generateMetadata({ params }: Props) {
 export default async function ComponentDetail({ params }: Props) {
   const item = findItem((await params).slug);
   if (!item) notFound();
-  const { slug, name } = item;
+  const { slug, name, extension } = item;
+  const filename = `${slug}.${extension}`;
   const guide = guides[slug];
   const order = collections.flatMap((category) =>
     catalog.filter((entry) => entry.collection === category),
@@ -32,9 +33,9 @@ export default async function ComponentDetail({ params }: Props) {
   const position = order.indexOf(item);
   const previous = order[position - 1];
   const next = order[position + 1];
-  const example = await readFile(join(process.cwd(), "examples", slug + ".tsx"), "utf8");
+  const example = await readFile(join(process.cwd(), "examples", filename), "utf8");
   const source = await readFile(
-    join(process.cwd(), "..", "..", "packages", "registry", "src", slug + ".tsx"),
+    join(process.cwd(), "..", "..", "packages", "registry", "src", filename),
     "utf8",
   );
   return (
@@ -50,7 +51,7 @@ export default async function ComponentDetail({ params }: Props) {
         slug={slug}
         source={example.replace("@ordinary/registry/", "@/components/ui/")}
       >
-        <CodeBlock name={slug + ".tsx"} code={source} source />
+        <CodeBlock name={filename} code={source} source />
       </ComponentPreview>
       <section className="detail-section">
         <p>{guide.note}</p>
@@ -68,14 +69,15 @@ export default async function ComponentDetail({ params }: Props) {
         <h2 id="installation">Installation</h2>
         <InstallCommand slug={slug} />
         <p>
-          Requires React, Tailwind CSS v4 and {item.dependencies.join(" and ")}.{" "}
+          This {extension === "jsx" ? "JavaScript" : "TypeScript"} component uses React, Tailwind
+          CSS v4 and {item.dependencies.join(" and ")}.{" "}
           <Link className="text-link" href="/docs/installation">
             See setup instructions
           </Link>
           .
         </p>
         <h2 id="usage">Usage</h2>
-        <CodeBlock name="example.tsx" code={guide.usage} />
+        <CodeBlock name={`example.${extension}`} code={guide.usage} />
         <h2 id="props">Props</h2>
         <dl className="prop-list">
           {[
