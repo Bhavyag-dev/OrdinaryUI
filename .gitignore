@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Generated site data and local test reports
+apps/site/next-env.d.ts
+apps/site/public/r/
+apps/site/public/llms*.txt
+apps/site/public/md/
+playwright-report/
+test-results/
+.DS_Store

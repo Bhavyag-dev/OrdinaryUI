@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+**/next-env.d.ts
+**/.next/
+**/public/
+**/test-results/
+**/playwright-report/
+**/node_modules/
+
+Ordinary-UI-Logo-Studies.html

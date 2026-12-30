@@ -1,0 +1,24 @@
+{
+  "name": "@ordinary/registry",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "exports": {
+    "./catalog": "./catalog.ts",
+    "./*": "./src/*.tsx",
+    "./guides": "./guides.ts"
+  },
+  "dependencies": {
+    "lucide-react": "1.96.0",
+    "motion": "15.0.3"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-dom": ">=19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}
